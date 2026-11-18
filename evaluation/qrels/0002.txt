@@ -339,3 +339,23 @@ card:feraligatr-fusion-strike-57 1
 card:zeraora-unbroken-bonds-60 1
 card:team-magma-s-torkoal-ex-team-magma-vs-team-aqua-12 1
 card:zinnia-s-trust-delta-reign-103 1
+card:veluza-paradox-rift-54 1
+card:unown-p-majestic-dawn-33 0
+card:kyogre-legends-awakened-32 1
+card:balloon-berry-neo-revelation-60 0
+card:gastly-evolutions-47 1
+card:unown-u-legends-awakened-78 0
+card:magneton-stormfront-43 1
+card:porygon2-great-encounters-49 0
+card:unown-j-legends-awakened-76 0
+card:starmie-evolutions-31
+card:rayquaza-legends-awakened-14 1
+card:unown-q-majestic-dawn-49 0
+card:energy-removal-2-expedition-140 1
+card:dialga-platinum-23 1
+card:houndoom-g-platinum-50 1
+card:super-energy-removal-2-aquapolis-134 1
+card:no-removal-gym-gym-heroes-103 1
+card:porygon-z-great-encounters-6 1
+card:energy-pickup-legends-awakened-132 1
+card:hippowdon-majestic-dawn-21 1

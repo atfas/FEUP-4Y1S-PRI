@@ -356,3 +356,14 @@ card:squawkabilly-ex-paldea-evolved-169 1
 card:pidgeot-ex-obsidian-flames-164 1
 card:kricketune-v-battle-styles-6 1
 card:mega-kangaskhan-ex-mega-evolution-104 1
+card:victini-evolving-skies-20 1
+card:grumpig-mega-evolution-63 1
+card:lotad-evolving-skies-32 1
+card:shining-mew-shining-legends-40 1
+card:carbink-lost-origin-108 1
+card:passimian-chilling-reign-88 0
+card:genesect-gx-lost-thunder-130 0
+card:jirachi-vivid-voltage-119 1
+card:aarune-delta-reign-89 1
+card:sylveon-v-evolving-skies-74 1
+card:raichu-paldea-evolved-64 1

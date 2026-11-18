@@ -1,6 +1,6 @@
 {
   "query": "ocean OR sea OR marine OR aquatic",
   "fields": "id,score",
-  "limit": 30,
+  "limit": 50,
   "sort": "score desc,id asc"
 }

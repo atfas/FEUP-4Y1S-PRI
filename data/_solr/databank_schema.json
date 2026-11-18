@@ -408,7 +408,7 @@
     },
     {
       "name": "pokemon__biology",
-      "type": "text_general",
+      "type": "text_card_en",
       "multiValued": true,
       "stored": true,
       "indexed": true
@@ -464,7 +464,7 @@
     },
     {
       "name": "prints__artist__artwork",
-      "type": "text_general",
+      "type": "text_card_en",
       "multiValued": true,
       "stored": true,
       "indexed": true
@@ -478,7 +478,7 @@
     },
     {
       "name": "prints__artist__description",
-      "type": "text_general",
+      "type": "text_card_en",
       "multiValued": true,
       "stored": true,
       "indexed": true
