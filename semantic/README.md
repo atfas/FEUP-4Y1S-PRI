@@ -1,0 +1,165 @@
+# Semantic Search
+
+Semantic search retrieves documents by meaning rather than exact term matches. Each document is
+represented by a **dense vector**: a short list of floats (384 or 768 values here) that encodes its
+content, in contrast with the sparse, vocabulary-sized vectors behind a traditional inverted index.
+
+At query time the query is embedded by the same model and Solr returns the nearest document vectors
+with the `{!knn}` query parser. Because both sides live in the same embedding space, a query can
+match a card that never uses its words.
+
+This directory adapts the classic `sentence-transformers` + Solr tutorial to this corpus. The
+tutorial's shape is preserved — read JSON from stdin, add vectors, write JSON to stdout; embed the
+query; POST a KNN query — but the implementation is facet-aware and model-aware.
+
+## Corpus and facets
+
+The source is the flattened collection produced by `make flatten`
+(`data/_solr/databank.json`, 13,972 cards). A full card is long: the median card has ~1,100 words
+once every print, price and Pokédex entry is concatenated, which is far beyond MiniLM's 256-token
+limit and mixes unrelated topics into one vector.
+
+Each card is therefore embedded as up to **three independent views**:
+
+| facet | fields, in order | why |
+|---|---|---|
+| `gameplay` | `title`, `name`, `kind`, `subtype`, `stage`, `type`, `rules_text`, `trivia`, `tags` | mechanics: what the card does |
+| `species` | `pokemon__name`, `pokemon__biology`, `pokemon__pokedex_text` | the linked Pokémon's lore |
+| `artist` | `prints__artist__name`, `prints__artist__description`, `prints__artist__artwork` | the illustrator's style and history |
+
+`rules_text` already carries one `Name: effect` pair per line, so attacks and abilities stay paired
+instead of being flattened into separate parallel lists. Identical lines (the same attack reprinted
+across expansions) are deduplicated.
+
+Empty facets are skipped: the 1,430 Trainer and Energy cards have no `species` vector, so
+`vec_species` simply does not exist on those documents.
+
+Word caps per facet are defined in [`models.py`](models.py) and keep each text inside the model's
+context window. Gameplay always gets the largest budget.
+
+## Models
+
+One Solr core per model, because the embedding dimensions differ and vector spaces must never be
+mixed.
+
+| key | Hugging Face id | dim | max tokens | prompts | notes |
+|---|---|---|---|---|---|
+| `minilm` | `sentence-transformers/all-MiniLM-L6-v2` | 384 | 256 | none | small, fast baseline |
+| `gemma1` | `google/embeddinggemma-300m` | 768 | 2048 | `query` / `document` | gated: accept the licence and run `hf auth login` |
+| `gemma2` | `google/embeddinggemma-2` | 768 | 8192 | `query` / `document` | Apache 2.0, easiest Gemma to run |
+
+Documents are encoded with the `document` prompt and queries with the `query` prompt when the model
+defines them. MiniLM defines none, so both sides are encoded as-is. The registry also detects a
+missing prompt and falls back with a warning instead of failing.
+
+## Pipeline
+
+```bash
+make flatten                       # data/_solr/databank.json + databank_schema.json
+make embed MODEL=minilm            # data/_solr/databank_semantic_minilm.json + semantic_schema_minilm.json
+make semantic-start MODEL=minilm   # creates/recreates the cards_minilm core and indexes it
+make semantic-query MODEL=minilm Q="discard pile"
+```
+
+`make embed` reads the flattened collection on stdin and writes it back with three new fields per
+document:
+
+```json
+{
+  "id": "card:abra-151-63",
+  "title": "Abra (151 63)",
+  "vec_gameplay": [0.0123, -0.0456, ...],
+  "vec_species": [...],
+  "vec_artist": [...]
+}
+```
+
+All original fields are preserved, so the semantic core is a complete replacement for the BM25 core
+rather than an auxiliary index. Vectors are unit-normalised and rounded to six decimals.
+
+`make semantic-start` recreates the core, applies the base schema, applies the generated
+`DenseVectorField` schema, and posts the JSON. The generated schema adds one field type per
+dimension and three fields:
+
+```json
+{
+  "add-field-type": [{
+    "name": "cardVector384Cosine",
+    "class": "solr.DenseVectorField",
+    "vectorDimension": 384,
+    "similarityFunction": "cosine",
+    "knnAlgorithm": "hnsw"
+  }],
+  "add-field": [
+    {"name": "vec_gameplay", "type": "cardVector384Cosine", "indexed": true, "stored": true},
+    {"name": "vec_species",  "type": "cardVector384Cosine", "indexed": true, "stored": true},
+    {"name": "vec_artist",   "type": "cardVector384Cosine", "indexed": true, "stored": true}
+  ]
+}
+```
+
+Use `--no-store` when generating the schema to skip storing vectors, which saves ~64 MB per core
+for MiniLM and ~129 MB for the 768-dim models at the cost of not being able to inspect them in the
+dashboard.
+
+## Querying
+
+```bash
+# one facet, best for a focused information need
+uv run python -m semantic.query_embedding --model minilm --core cards_minilm \
+    --query "Pokémon that live in the ocean" --facets species
+
+# all facets fused, machine-readable
+uv run python -m semantic.query_embedding --model minilm --core cards_minilm \
+    --query "discard pile" --fusion weighted --json
+```
+
+The script encodes the query once per facet, issues one `{!knn f=vec_<facet> topK=N}` request per
+facet, and fuses the result lists:
+
+| `--fusion` | score | use |
+|---|---|---|
+| `max` (default) | best facet score per card | "does this card match in any view?" |
+| `rrf` | `Σ 1/(60 + rank)` over facets | robust to score scales |
+| `weighted` | `Σ weight × facet score` | gameplay-first ranking (`0.6 / 0.2 / 0.2` by default) |
+
+`--weights` overrides the weighted defaults, `--candidates` controls how many neighbours are
+fetched per facet before fusion, and `--json` prints `{id, title, score, facets}` objects that can
+be converted to TREC for the evaluation harness.
+
+Focused queries for the report's information needs:
+
+```bash
+make semantic-query Q="discard pile"                        FACETS=gameplay
+make semantic-query Q="move discard recover energy ability" FACETS=gameplay
+make semantic-query Q="Pokémon that live in the ocean"      FACETS=species
+make semantic-query Q="ability draw cards search deck"      FACETS=gameplay
+make semantic-query Q="realistic illustration style"        FACETS=artist
+```
+
+## Files
+
+| file | role |
+|---|---|
+| `models.py` | model registry, prompts, caps, batch encoding, schema payload |
+| `text.py` | builds the three facet texts from a flattened document |
+| `get_embeddings.py` | offline preprocessing: stdin → JSON with vectors |
+| `query_embedding.py` | query encoding, KNN requests, facet fusion |
+
+Inspect a card's facet texts before encoding:
+
+```bash
+uv run python -m semantic.text --id "card:charizard-base-set-4"
+```
+
+## Notes
+
+- **Environment**: Python 3.14 with `torch 2.15.0+cu132` and `sentence-transformers 6.3.0`.
+- **Model cache**: set `HF_HOME=.cache/huggingface` to keep downloads in the repository; `.cache/`
+  is gitignored.
+- **Separate cores** keep the BM25 baseline (`cards`) intact. Hybrid retrieval can later query both
+  cores and fuse, or push vectors into `cards` with atomic updates.
+- **Evaluation**: dense retrieval returns many unjudged cards, so compare systems with
+  `make post-eval` to pool new judgments before trusting nDCG differences.
+- **Smoke test**: pass `--limit 200` to `get_embeddings` and index into a throwaway core before a
+  full run; schema and facet bugs surface in about a minute instead of after a full encode.

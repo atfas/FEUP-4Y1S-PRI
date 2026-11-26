@@ -3,8 +3,12 @@ data/*
 !data/_solr/
 !data/_solr/databank_schema.json
 data/_solr/databank.json
+data/_solr/databank_semantic_*.json
+data/_solr/semantic_schema_*.json
 
 .venv/
+# Hugging Face model cache when HF_HOME=.cache/huggingface
+.cache/
 __pycache__/
 *.py[cod]
 .env
