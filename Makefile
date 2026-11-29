@@ -1,4 +1,12 @@
-.PHONY: all pipeline eda exploratory flatten report clean
+.PHONY: all pipeline eda exploratory flatten evaluate post-eval report clean embed semantic-start semantic-query
+export SYSTEM
+export MODEL
+
+# Semantic search model (see semantic/models.py): minilm | gemma1 | gemma2
+MODEL ?= minilm
+SEMANTIC_DATA = data/_solr/databank_semantic_$(MODEL).json
+SEMANTIC_SCHEMA = data/_solr/semantic_schema_$(MODEL).json
+SEMANTIC_CORE = cards_$(MODEL)
 
 all: pipeline eda
 
@@ -18,9 +26,71 @@ exploratory:
 schema-flatten:
 	uv run python -m solr.src.flatten data/_collections/databank.json --out-dir data/_solr --sep __ --schema
 
+evaluate:
+	@if [ ! -x evaluation/trec_eval/trec_eval ]; then \
+		./evaluation/build_trec_eval.sh; \
+	fi
+
+	@if [ ! -x evaluation/trec_eval/trec_eval ]; then \
+		echo "Failed to build evaluation/trec_eval/trec_eval" >&2; \
+		exit 1; \
+	fi
+
+	./evaluation/evaluate.sh
+
+# Where evaluate.sh writes results for the selected system.
+ifeq ($(SYSTEM),semantic)
+EVAL_OUTPUT = evaluation/output/semantic_$(MODEL)
+else
+EVAL_OUTPUT = evaluation/output/$(SYSTEM)
+endif
+
+post-eval:
+	@if [ -z "$(SYSTEM)" ]; then \
+		echo "Error: SYSTEM is required. Usage: make post-eval SYSTEM=default QUERY=0001" >&2; \
+		exit 1; \
+	fi
+	@$(MAKE) evaluate
+	@if [ -z "$(QUERY)" ]; then \
+		echo "Error: QUERY argument is missing. Usage: make post-eval SYSTEM=default QUERY=0001" >&2; \
+		exit 1; \
+	fi
+	@if [ "$(SYNC_QRELS)" = "1" ]; then \
+		python3 evaluation/scripts/update_qrels.py \
+			--results "$(EVAL_OUTPUT)/results.trec" --query "$(QUERY)"; \
+	else \
+		echo "Skipping qrels sync (set SYNC_QRELS=1 to pool unjudged results into evaluation/qrels/)."; \
+	fi
+	python3 evaluation/scripts/export_card.py --query "$(QUERY)" --out-dir "$(EVAL_OUTPUT)/cards"
+
 # Flatten Schemaless
 flatten:
 	uv run python -m solr.src.flatten data/_collections/databank.json --out-dir data/_solr --sep __
+
+# Embed the flattened corpus per facet -> data/_solr/databank_semantic_$(MODEL).json
+# Also writes the DenseVectorField schema -> data/_solr/semantic_schema_$(MODEL).json
+embed:
+	@test -f data/_solr/databank.json || (echo 'Run "make flatten" first.' >&2; exit 1)
+	uv run python -m semantic.get_embeddings --model $(MODEL) \
+		--schema $(SEMANTIC_SCHEMA) \
+		< data/_solr/databank.json > $(SEMANTIC_DATA)
+
+# Index the semantic collection into its own core: cards_$(MODEL)
+semantic-start:
+	@test -f $(SEMANTIC_DATA) || (echo 'Run "make embed MODEL=$(MODEL)" first.' >&2; exit 1)
+	SOLR_CORE=$(SEMANTIC_CORE) \
+	DATA_FILE=$(CURDIR)/$(SEMANTIC_DATA) \
+	EXTRA_SCHEMA_FILE=$(CURDIR)/$(SEMANTIC_SCHEMA) \
+	./solr/conf/solrStart.sh
+
+# Query a semantic core: make semantic-query MODEL=minilm Q="discard pile"
+# Optional: FACETS=gameplay,species FUSION=max|rrf|weighted TOP_K=10
+semantic-query:
+	@test -n "$(Q)" || (echo 'Usage: make semantic-query MODEL=$(MODEL) Q="..."' >&2; exit 1)
+	uv run python -m semantic.query_embedding --model $(MODEL) --core $(SEMANTIC_CORE) \
+		--query "$(Q)" --top-k $(or $(TOP_K),10) \
+		$(if $(FACETS),--facets $(FACETS),) \
+		$(if $(FUSION),--fusion $(FUSION),)
 
 # Needs a LaTeX installation with the acmart class (or upload report/ to Overleaf)
 report:

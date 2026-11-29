@@ -1,0 +1,6 @@
+{
+  "query": "move discard energy",
+  "fields": "id,score",
+  "limit": 50,
+  "sort": "score desc,id asc"
+}
