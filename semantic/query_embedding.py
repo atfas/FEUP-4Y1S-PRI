@@ -152,7 +152,7 @@ def fuse(
             else:
                 scores[doc_id] = scores.get(doc_id, 0.0) + contribution
 
-    ranked = sorted(scores.items(), key=lambda item: item[1], reverse=True)[:top_k]
+    ranked = sorted(scores.items(), key=lambda item: (-item[1], item[0]))[:top_k]
     return [
         Hit(doc_id, titles[doc_id], score, sorted(facets[doc_id]))
         for doc_id, score in ranked

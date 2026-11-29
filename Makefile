@@ -1,5 +1,6 @@
-.PHONY: all pipeline eda exploratory flatten evaluate report clean embed semantic-start semantic-query
+.PHONY: all pipeline eda exploratory flatten evaluate post-eval report clean embed semantic-start semantic-query
 export SYSTEM
+export MODEL
 
 # Semantic search model (see semantic/models.py): minilm | gemma1 | gemma2
 MODEL ?= minilm
@@ -37,13 +38,30 @@ evaluate:
 
 	./evaluation/evaluate.sh
 
-post-eval: evaluate
+# Where evaluate.sh writes results for the selected system.
+ifeq ($(SYSTEM),semantic)
+EVAL_OUTPUT = evaluation/output/semantic_$(MODEL)
+else
+EVAL_OUTPUT = evaluation/output/$(SYSTEM)
+endif
+
+post-eval:
+	@if [ -z "$(SYSTEM)" ]; then \
+		echo "Error: SYSTEM is required. Usage: make post-eval SYSTEM=default QUERY=0001" >&2; \
+		exit 1; \
+	fi
+	@$(MAKE) evaluate
 	@if [ -z "$(QUERY)" ]; then \
 		echo "Error: QUERY argument is missing. Usage: make post-eval SYSTEM=default QUERY=0001" >&2; \
 		exit 1; \
 	fi
-	python3 evaluation/scripts/update_qrels.py --results "evaluation/output/$$SYSTEM/results.trec" --query "$(QUERY)"
-	python3 evaluation/scripts/export_card.py --query "$(QUERY)" --out-dir "evaluation/output/$$SYSTEM/cards"
+	@if [ "$(SYNC_QRELS)" = "1" ]; then \
+		python3 evaluation/scripts/update_qrels.py \
+			--results "$(EVAL_OUTPUT)/results.trec" --query "$(QUERY)"; \
+	else \
+		echo "Skipping qrels sync (set SYNC_QRELS=1 to pool unjudged results into evaluation/qrels/)."; \
+	fi
+	python3 evaluation/scripts/export_card.py --query "$(QUERY)" --out-dir "$(EVAL_OUTPUT)/cards"
 
 # Flatten Schemaless
 flatten:

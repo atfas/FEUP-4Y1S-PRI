@@ -137,6 +137,30 @@ make semantic-query Q="ability draw cards search deck"      FACETS=gameplay
 make semantic-query Q="realistic illustration style"        FACETS=artist
 ```
 
+## Evaluation
+
+Semantic systems plug into the existing harness and keep their own output
+directory, so BM25 and every model can coexist:
+
+```bash
+make evaluate SYSTEM=semantic MODEL=minilm   # -> evaluation/output/semantic_minilm/
+make evaluate SYSTEM=semantic MODEL=gemma2   # -> evaluation/output/semantic_gemma2/
+```
+
+The semantic branch skips the `/select` system configuration used by
+`default`/`advanced`, queries the `cards_<model>` core through
+`evaluation/scripts/query_semantic.py`, and writes TREC runs in the same format
+as `solr2trec.py`, so `trec_eval` is unchanged.
+
+All systems share `evaluation/qrels/`. Pooling is opt-in, so by default semantic
+metrics are measured against BM25-pooled judgments and look artificially low:
+most dense top results have never been judged. Add a semantic run's unjudged
+results to the shared qrels when reviewing a topic:
+
+```bash
+make post-eval SYSTEM=semantic MODEL=minilm QUERY=0003 SYNC_QRELS=1
+```
+
 ## Files
 
 | file | role |

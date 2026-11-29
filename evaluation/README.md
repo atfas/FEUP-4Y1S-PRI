@@ -11,17 +11,19 @@ evaluation/
 ├── queries/            # one JSON Solr request per topic: 0001.json, 0002.json, ...
 ├── qrels/              # one relevance file per topic: 0001.txt, 0002.txt, ...
 ├── scripts/
-│   ├── query_solr.py   # run every query against Solr
-│   ├── solr2trec.py    # Solr JSON responses -> TREC run format
-│   ├── qrels2trec.py   # qrels files -> TREC qrels (skips unjudged entries)
-│   ├── update_qrels.py # add retrieved-but-unjudged docs to a qrels file
-│   └── export_card.py  # print image links for every unjudged card
+│   ├── query_solr.py     # run every query against Solr
+│   ├── query_semantic.py # run every query against a semantic core
+│   ├── solr2trec.py      # Solr JSON responses -> TREC run format
+│   ├── qrels2trec.py     # qrels files -> TREC qrels (skips unjudged entries)
+│   ├── update_qrels.py   # add retrieved-but-unjudged docs to a qrels file
+│   └── export_card.py    # print image links for every unjudged card
 ├── build_trec_eval.sh  # clone and build trec_eval
 └── output/
-    ├── default/        # default-system results and metrics
-    │   └── cards/      # default-system exported card JSON
-    └── advanced/       # advanced-system results and metrics
-        └── cards/      # advanced-system exported card JSON
+    ├── default/          # default-system results and metrics
+    │   └── cards/        # default-system exported card JSON
+    ├── advanced/         # advanced-system results and metrics
+    │   └── cards/        # advanced-system exported card JSON
+    └── semantic_minilm/  # semantic results, one directory per model
 ```
 
 ## Input files
@@ -75,29 +77,41 @@ make flatten                 # data/_collections -> data/_solr (needed by Solr)
 Then run every query and compute metrics:
 
 ```bash
-make evaluate SYSTEM=default  # use SYSTEM=advanced for the advanced system
+make evaluate SYSTEM=default                 # BM25 default system on the cards core
+make evaluate SYSTEM=advanced                # BM25 advanced system on the cards core
+make evaluate SYSTEM=semantic MODEL=minilm   # semantic system on the cards_minilm core
 ```
 
 This target builds `trec_eval` the first time (via `build_trec_eval.sh`) and
 then runs `evaluate.sh`, which:
 
 1. converts all `qrels/*.txt` to `output/<system>/qrels.trec` (`qrels2trec.py`);
-2. runs every `queries/*.json` against Solr (`query_solr.py`);
-3. converts the responses to `output/<system>/results.trec` (`solr2trec.py`);
+2. runs every `queries/*.json` against Solr;
+3. converts the responses to `output/<system>/results.trec`;
 4. runs `trec_eval` and writes per-query metrics to `output/<system>/metrics.txt`.
    Topics with graded qrels but no retrieved results are included with zero scores.
 
-`SYSTEM` is required and must be `default` or `advanced`. Evaluation applies that system's
-configuration to Solr's `/select` handler and verifies it before writing results. The chosen system
-remains active after evaluation; do not run evaluations for different systems concurrently on the
-same core. Re-running a system overwrites that system's
-generated files, but leaves the other system's files untouched. Existing files directly under
-`output/` are not moved or deleted.
+`SYSTEM` is required and must be `default`, `advanced` or `semantic`:
+
+- `default` and `advanced` apply `solr/conf/<system>-system.json` to the `/select`
+  handler of the `cards` core and verify it before writing results. The chosen
+  system remains active after evaluation; do not run evaluations for different
+  systems concurrently on the same core.
+- `semantic` does not touch the `/select` handler. It queries `cards_<model>` with
+  `semantic/query_embedding.py`-style facet KNN (`query_semantic.py`) and writes to
+  `output/semantic_<model>/`. `MODEL` selects the core and must match an index built
+  with `make semantic-start MODEL=...` (`minilm`, `gemma1` or `gemma2`).
+
+All systems share the same `qrels/*.txt`; each output directory gets its own
+`qrels.trec` snapshot and its own `results.trec`, so default, advanced and every
+semantic model coexist under `output/`. Re-running a system overwrites that
+system's generated files, but leaves the others untouched.
 
 Use another Solr port or core when needed:
 
 ```bash
 SOLR_PORT=8984 SOLR_CORE=cards make evaluate SYSTEM=default
+SOLR_CORE=cards_test make evaluate SYSTEM=semantic MODEL=minilm
 ```
 
 ## Judging results (`make post-eval`)
@@ -105,16 +119,25 @@ SOLR_PORT=8984 SOLR_CORE=cards make evaluate SYSTEM=default
 `make post-eval` is the interactive loop used to turn retrieved documents into
 judgments. It runs `make evaluate` first (so Solr must be running), then:
 
-1. `update_qrels.py` reads `output/<system>/results.trec` and appends every document
-   retrieved for the topic but missing from `qrels/<topic>.txt` as an unjudged
-   placeholder (document ID only).
-2. `export_card.py` reads the qrels file, loads the matching documents from
+1. `export_card.py` reads the qrels file, loads the matching documents from
    `data/_solr/databank.json`, saves each one to `output/<system>/cards/<document_id>.json`,
    and prints the document ID followed by its card image link(s). Each run
    clears the card JSON files exported by previous runs for that system first, so its `cards/`
    directory only contains the batch currently under review.
+2. With `SYNC_QRELS=1`, `update_qrels.py` also reads `output/<system>/results.trec`
+   and appends every document retrieved for the topic but missing from
+   `qrels/<topic>.txt` as an unjudged placeholder (document ID only).
 
-The source qrels in `qrels/` are shared across systems, allowing both systems to use the same
+Qrels syncing is opt-in so evaluation runs do not modify the shared judgments
+while systems are being tuned:
+
+```bash
+make post-eval SYSTEM=default QUERY=0001               # evaluate + export cards only
+make post-eval SYSTEM=default QUERY=0001 SYNC_QRELS=1  # also pool unjudged results
+make post-eval SYSTEM=semantic MODEL=minilm QUERY=0003 SYNC_QRELS=1
+```
+
+The source qrels in `qrels/` are shared across systems, allowing every system to use the same
 judgments. Each system's `qrels.trec` is a snapshot from its own most recent evaluation.
 
 ```bash
@@ -138,6 +161,10 @@ card text needs a closer look.
 
 > `post-eval` currently accepts topics `0001` to `0005` (the scripts enforce
 > that range). `QUERY=1` and `QUERY=0001` are equivalent.
+
+> Without `SYNC_QRELS=1`, semantic metrics are computed against BM25-pooled
+> judgments and will understate dense retrieval, because most of its top results
+> have never been judged.
 
 ## Adding a new query
 
