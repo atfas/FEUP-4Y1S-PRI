@@ -1,12 +1,21 @@
-.PHONY: all pipeline eda exploratory flatten evaluate post-eval report clean embed semantic-start semantic-query
+.PHONY: all pipeline eda exploratory flatten evaluate post-eval report clean embed semantic-start semantic-query clip-download clip-embed clip-start clip-query
 export SYSTEM
 export MODEL
+export FUSION
+export IMAGE_WEIGHT
 
 # Semantic search model (see semantic/models.py): minilm | gemma1 | gemma2
 MODEL ?= minilm
 SEMANTIC_DATA = data/_solr/databank_semantic_$(MODEL).json
 SEMANTIC_SCHEMA = data/_solr/semantic_schema_$(MODEL).json
 SEMANTIC_CORE = cards_$(MODEL)
+
+# CLIP image retrieval (see image_retrieval/README.md)
+CLIP_DATA = data/_solr/databank_clip.json
+CLIP_SCHEMA = data/_solr/clip_schema.json
+CLIP_CORE = cards_clip
+PRINTS ?= first
+PREPROCESS ?= full
 
 all: pipeline eda
 
@@ -41,6 +50,8 @@ evaluate:
 # Where evaluate.sh writes results for the selected system.
 ifeq ($(SYSTEM),semantic)
 EVAL_OUTPUT = evaluation/output/semantic_$(MODEL)
+else ifeq ($(SYSTEM),multimodal)
+EVAL_OUTPUT = evaluation/output/multimodal_$(MODEL)
 else
 EVAL_OUTPUT = evaluation/output/$(SYSTEM)
 endif
@@ -78,9 +89,9 @@ embed:
 # Index the semantic collection into its own core: cards_$(MODEL)
 semantic-start:
 	@test -f $(SEMANTIC_DATA) || (echo 'Run "make embed MODEL=$(MODEL)" first.' >&2; exit 1)
-	SOLR_CORE=$(SEMANTIC_CORE) \
-	DATA_FILE=$(CURDIR)/$(SEMANTIC_DATA) \
-	EXTRA_SCHEMA_FILE=$(CURDIR)/$(SEMANTIC_SCHEMA) \
+	SOLR_CORE="$(SEMANTIC_CORE)" \
+	DATA_FILE="$(CURDIR)/$(SEMANTIC_DATA)" \
+	EXTRA_SCHEMA_FILE="$(CURDIR)/$(SEMANTIC_SCHEMA)" \
 	./solr/conf/solrStart.sh
 
 # Query a semantic core: make semantic-query MODEL=minilm Q="discard pile"
@@ -91,6 +102,50 @@ semantic-query:
 		--query "$(Q)" --top-k $(or $(TOP_K),10) \
 		$(if $(FACETS),--facets $(FACETS),) \
 		$(if $(FUSION),--fusion $(FUSION),)
+
+# Download card images into data/_images/ (resumable).
+# Optional: QRELS_ONLY=1 LIMIT=100 PRINTS=first|all
+clip-download:
+	@test -f data/_solr/databank.json || (echo 'Run "make flatten" first.' >&2; exit 1)
+	uv run python -m image_retrieval.download_images \
+		--prints $(PRINTS) \
+		$(if $(QRELS_ONLY),--qrels-only,) \
+		$(if $(LIMIT),--limit $(LIMIT),)
+
+# Embed cached card images with CLIP -> data/_solr/databank_clip.json + clip_schema.json
+# Optional: QRELS_ONLY=1 LIMIT=100 PRINTS=first|all PREPROCESS=full|pad|art_crop
+clip-embed:
+	@test -f data/_solr/databank.json || (echo 'Run "make flatten" first.' >&2; exit 1)
+	uv run python -m image_retrieval.embed_images \
+		--prints $(PRINTS) \
+		--preprocess $(PREPROCESS) \
+		--schema $(CLIP_SCHEMA) \
+		--output $(CLIP_DATA) \
+		$(if $(QRELS_ONLY),--qrels-only,) \
+		$(if $(LIMIT),--limit $(LIMIT),)
+
+# Index the CLIP image collection into its own core: cards_clip
+clip-start:
+	@test -f $(CLIP_DATA) || (echo 'Run "make clip-embed" first.' >&2; exit 1)
+	SOLR_CORE="$(CLIP_CORE)" \
+	DATA_FILE="$(CURDIR)/$(CLIP_DATA)" \
+	EXTRA_SCHEMA_FILE="$(CURDIR)/$(CLIP_SCHEMA)" \
+	./solr/conf/solrStart.sh
+
+# Query CLIP (pure image or multimodal with TEXT_MODEL=minilm|gemma1|gemma2)
+# Example: make clip-query Q="realistic style" EXPLAIN=1
+# Example: make clip-query Q="realistic style" TEXT_MODEL=minilm FUSION=rrf IMAGE_WEIGHT=0.5 EXPLAIN=1
+clip-query:
+	@test -n "$(Q)$(IMG)" || (echo 'Usage: make clip-query Q="..." (or IMG=path/to/img.jpg)' >&2; exit 1)
+	uv run python -m image_retrieval.query_clip \
+		--clip-core $(CLIP_CORE) \
+		--top-k $(or $(TOP_K),10) \
+		$(if $(Q),--query "$(Q)",) \
+		$(if $(IMG),--image "$(IMG)",) \
+		$(if $(TEXT_MODEL),--text-model $(TEXT_MODEL),) \
+		$(if $(FUSION),--fusion $(FUSION),) \
+		$(if $(IMAGE_WEIGHT),--image-weight $(IMAGE_WEIGHT),) \
+		$(if $(EXPLAIN),--explain,)
 
 # Needs a LaTeX installation with the acmart class (or upload report/ to Overleaf)
 report:
