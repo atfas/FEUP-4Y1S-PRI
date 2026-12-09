@@ -129,9 +129,13 @@ def knn_query(vector: np.ndarray, top_k: int) -> str:
 
 
 def multi_knn_query(vector: np.ndarray, top_k: int, fields) -> str:
-    """One Solr query with a KNN clause per field, OR-ed together."""
+    """One Solr query with a KNN clause per field, OR-ed together.
+
+    Each clause is parenthesised: without the parentheses the ``{!knn}`` parser
+    greedily reads the following clause's vector as part of its own.
+    """
     return " OR ".join(
-        knn_query(vector, top_k).replace("__FIELD__", field) for field in fields
+        f"({knn_query(vector, top_k).replace('__FIELD__', field)})" for field in fields
     )
 
 
@@ -149,9 +153,14 @@ def solr_select(
         headers={"Content-Type": "application/x-www-form-urlencoded"},
         timeout=30,
     )
-    if response.status_code == 400:
+    if response.status_code != 200:
+        detail = response.text.strip()
+        try:
+            detail = response.json().get("error", {}).get("msg", detail)
+        except ValueError:
+            pass
         raise SystemExit(
-            f"Solr rejected the query on core {core!r}: {response.text.strip()}\n"
+            f"Solr returned {response.status_code} on core {core!r}: {detail}\n"
             "If a vector field is missing, rebuild the index with "
             "`make embed MODEL=<model> && make semantic-start MODEL=<model>`."
         )
