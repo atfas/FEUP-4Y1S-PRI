@@ -4,13 +4,15 @@ Encodes a query with the same model used for the documents, asks Solr for the
 nearest neighbours of each facet vector (``{!knn}``), and fuses the per-facet
 lists into one ranked result set.
 
+Every query is searched against all three facet vectors (gameplay, species and
+artist) and the result lists are fused, so a query never has to declare which
+view of a card it is about.
+
 Examples::
 
     uv run python -m semantic.query_embedding --model minilm --query "discard pile"
     uv run python -m semantic.query_embedding --model minilm \
-        --query "Pokémon that live in the ocean" --facets species
-    uv run python -m semantic.query_embedding --model minilm \
-        --query "realistic illustration style" --facets artist --json
+        --query "Pokémon that live in the ocean" --fusion rrf --json
 """
 from __future__ import annotations
 
@@ -23,7 +25,7 @@ from dataclasses import dataclass
 import numpy as np
 import requests
 
-from semantic.models import FACETS, SOLR_FIELDS, encode, get_spec, load_model
+from semantic.models import FACETS, MEAN_FIELD, SOLR_FIELDS, encode, get_spec, load_model
 
 DEFAULT_WEIGHTS = {"gameplay": 0.6, "species": 0.2, "artist": 0.2}
 RRF_K = 60
@@ -47,9 +49,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--core", help="Solr core (default: cards_<model>)")
     parser.add_argument("--query", required=True, help="natural-language query")
     parser.add_argument(
-        "--facets",
-        default=",".join(FACETS),
-        help=f"comma-separated facets to search (default: {','.join(FACETS)})",
+        "--strategy",
+        choices=("fused", "mean", "solr"),
+        default="fused",
+        help=(
+            "fused: one KNN per facet then fuse (default); "
+            "mean: one KNN on vec_mean, the mean of the facet vectors; "
+            "solr: one request with the three KNN clauses OR-ed"
+        ),
     )
     parser.add_argument(
         "--fusion",
@@ -94,9 +101,62 @@ def parse_weights(raw: str | None) -> dict[str, float]:
     return weights
 
 
+def check_core(solr_url: str, core: str, model_key: str) -> None:
+    """Fail fast with an actionable message when Solr or the core is missing."""
+    base = solr_url.rstrip("/")
+    try:
+        response = requests.get(
+            f"{base}/solr/admin/cores",
+            params={"action": "STATUS", "core": core, "wt": "json"},
+            timeout=10,
+        )
+    except requests.RequestException:
+        raise SystemExit(
+            f"Solr is not reachable at {base}. "
+            f"Start it and index the model with: make semantic-start MODEL={model_key}"
+        ) from None
+    if response.status_code != 200:
+        raise SystemExit(
+            f"Solr core {core!r} does not exist on {base}. "
+            f"Build and index it with: make embed MODEL={model_key} && "
+            f"make semantic-start MODEL={model_key}"
+        )
+
+
 def knn_query(vector: np.ndarray, top_k: int) -> str:
     values = ",".join(f"{value:.6f}" for value in vector)
     return f"{{!knn f=__FIELD__ topK={top_k}}}[{values}]"
+
+
+def multi_knn_query(vector: np.ndarray, top_k: int, fields) -> str:
+    """One Solr query with a KNN clause per field, OR-ed together."""
+    return " OR ".join(
+        knn_query(vector, top_k).replace("__FIELD__", field) for field in fields
+    )
+
+
+def solr_select(
+    session: requests.Session,
+    solr_url: str,
+    core: str,
+    query: str,
+    rows: int,
+) -> list[dict]:
+    payload = {"q": query, "fl": "id,title,score", "rows": rows, "wt": "json"}
+    response = session.post(
+        f"{solr_url}/solr/{core}/select",
+        data=payload,
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+        timeout=30,
+    )
+    if response.status_code == 400:
+        raise SystemExit(
+            f"Solr rejected the query on core {core!r}: {response.text.strip()}\n"
+            "If a vector field is missing, rebuild the index with "
+            "`make embed MODEL=<model> && make semantic-start MODEL=<model>`."
+        )
+    response.raise_for_status()
+    return response.json().get("response", {}).get("docs", [])
 
 
 def search_facet(
@@ -107,20 +167,30 @@ def search_facet(
     vector: np.ndarray,
     top_k: int,
 ) -> list[dict]:
-    payload = {
-        "q": knn_query(vector, top_k).replace("__FIELD__", field),
-        "fl": "id,title,score",
-        "rows": top_k,
-        "wt": "json",
-    }
-    response = session.post(
-        f"{solr_url}/solr/{core}/select",
-        data=payload,
-        headers={"Content-Type": "application/x-www-form-urlencoded"},
-        timeout=30,
+    return solr_select(
+        session,
+        solr_url,
+        core,
+        knn_query(vector, top_k).replace("__FIELD__", field),
+        top_k,
     )
-    response.raise_for_status()
-    return response.json().get("response", {}).get("docs", [])
+
+
+def search_fields(
+    session: requests.Session,
+    solr_url: str,
+    core: str,
+    fields,
+    vector: np.ndarray,
+    top_k: int,
+) -> list[dict]:
+    return solr_select(
+        session,
+        solr_url,
+        core,
+        multi_knn_query(vector, top_k, fields),
+        top_k,
+    )
 
 
 def fuse(
@@ -163,35 +233,47 @@ def main() -> None:
     args = parse_args()
     spec = get_spec(args.model)
     core = args.core or spec.core
-    facets = tuple(part.strip() for part in args.facets.split(",") if part.strip())
-    unknown = set(facets) - set(FACETS)
-    if unknown:
-        raise SystemExit(f"Unknown facets {sorted(unknown)}; choose from {FACETS}.")
     weights = parse_weights(args.weights)
 
+    check_core(args.solr_url, core, spec.key)
     model = load_model(spec.key, device=args.device)
-    vectors = {
-        facet: encode(
-            model,
-            spec,
-            [args.query],
-            kind="query",
-            show_progress_bar=False,
-        )[0]
-        for facet in facets
-    }
+    # The same query text is encoded once: each facet searches its own vector
+    # field, but the query vector itself does not depend on the facet.
+    vector = encode(
+        model,
+        spec,
+        [args.query],
+        kind="query",
+        show_progress_bar=False,
+    )[0]
 
     session = requests.Session()
     per_facet: dict[str, list[dict]] = {}
-    for facet in facets:
-        per_facet[facet] = search_facet(
+    if args.strategy == "mean":
+        per_facet["mean"] = search_facet(
+            session, args.solr_url, core, MEAN_FIELD, vector, args.candidates
+        )
+        weights = {"mean": 1.0}
+    elif args.strategy == "solr":
+        per_facet["all"] = search_fields(
             session,
             args.solr_url,
             core,
-            SOLR_FIELDS[facet],
-            vectors[facet],
+            tuple(SOLR_FIELDS.values()),
+            vector,
             args.candidates,
         )
+        weights = {"all": 1.0}
+    else:
+        for facet in FACETS:
+            per_facet[facet] = search_facet(
+                session,
+                args.solr_url,
+                core,
+                SOLR_FIELDS[facet],
+                vector,
+                args.candidates,
+            )
 
     hits = fuse(per_facet, args.fusion, weights, args.top_k)
 
@@ -214,8 +296,8 @@ def main() -> None:
         return
 
     print(
-        f"model {spec.key} | core {core} | fusion {args.fusion} | "
-        f"facets {', '.join(facets)}",
+        f"model {spec.key} | core {core} | strategy {args.strategy} | "
+        f"fusion {args.fusion} | facets {', '.join(FACETS)}",
         file=sys.stderr,
     )
     if not hits:

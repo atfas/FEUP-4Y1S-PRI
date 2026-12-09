@@ -98,9 +98,14 @@ then runs `evaluate.sh`, which:
   system remains active after evaluation; do not run evaluations for different
   systems concurrently on the same core.
 - `semantic` does not touch the `/select` handler. It queries `cards_<model>` with
-  `semantic/query_embedding.py`-style facet KNN (`query_semantic.py`) and writes to
-  `output/semantic_<model>/`. `MODEL` selects the core and must match an index built
-  with `make semantic-start MODEL=...` (`minilm`, `gemma1` or `gemma2`).
+  `semantic/query_embedding.py`-style facet KNN (`query_semantic.py`), searching
+  all three facet vectors (gameplay, species, artist) for every query and fusing
+  them, and writes to `output/semantic_<model>/`. `MODEL` selects the core and
+  must match an index built with `make semantic-start MODEL=...` (`minilm`,
+  `gemma1` or `gemma2`). `STRATEGY` selects how the vectors are combined:
+  `fused` (default, one KNN per facet then fusion), `mean` (one KNN on
+  `vec_mean`, the mean of the facet vectors) or `solr` (the three KNN clauses
+  OR-ed in a single request).
 
 All systems share the same `qrels/*.txt`; each output directory gets its own
 `qrels.trec` snapshot and its own `results.trec`, so default, advanced and every
@@ -112,6 +117,8 @@ Use another Solr port or core when needed:
 ```bash
 SOLR_PORT=8984 SOLR_CORE=cards make evaluate SYSTEM=default
 SOLR_CORE=cards_test make evaluate SYSTEM=semantic MODEL=minilm
+make evaluate SYSTEM=semantic MODEL=minilm STRATEGY=mean   # mean vector
+make evaluate SYSTEM=semantic MODEL=minilm STRATEGY=solr   # Solr-side OR
 ```
 
 ## Judging results (`make post-eval`)
@@ -124,17 +131,16 @@ judgments. It runs `make evaluate` first (so Solr must be running), then:
    and prints the document ID followed by its card image link(s). Each run
    clears the card JSON files exported by previous runs for that system first, so its `cards/`
    directory only contains the batch currently under review.
-2. With `SYNC_QRELS=1`, `update_qrels.py` also reads `output/<system>/results.trec`
-   and appends every document retrieved for the topic but missing from
-   `qrels/<topic>.txt` as an unjudged placeholder (document ID only).
-
-Qrels syncing is opt-in so evaluation runs do not modify the shared judgments
-while systems are being tuned:
+2. `update_qrels.py` reads `output/<system>/results.trec` and appends every
+   document retrieved for the topic but missing from `qrels/<topic>.txt` as an
+   unjudged placeholder (document ID only). This runs by default so every
+   strategy test adds its own results to the qrels you are judging; set
+   `SYNC_QRELS=0` to skip it.
 
 ```bash
-make post-eval SYSTEM=default QUERY=0001               # evaluate + export cards only
-make post-eval SYSTEM=default QUERY=0001 SYNC_QRELS=1  # also pool unjudged results
-make post-eval SYSTEM=semantic MODEL=minilm QUERY=0003 SYNC_QRELS=1
+make post-eval SYSTEM=default QUERY=0001               # evaluate + sync + export cards
+make post-eval SYSTEM=default QUERY=0001 SYNC_QRELS=0  # evaluate + export cards only
+make post-eval SYSTEM=semantic MODEL=minilm QUERY=0003 STRATEGY=mean
 ```
 
 The source qrels in `qrels/` are shared across systems, allowing every system to use the same
@@ -162,9 +168,10 @@ card text needs a closer look.
 > `post-eval` currently accepts topics `0001` to `0005` (the scripts enforce
 > that range). `QUERY=1` and `QUERY=0001` are equivalent.
 
-> Without `SYNC_QRELS=1`, semantic metrics are computed against BM25-pooled
-> judgments and will understate dense retrieval, because most of its top results
-> have never been judged.
+> Qrels are pooled automatically when testing a query. If you disable it with
+> `SYNC_QRELS=0`, semantic metrics are computed against BM25-pooled judgments
+> only and will understate dense retrieval, because most of its top results have
+> never been judged.
 
 ## Adding a new query
 

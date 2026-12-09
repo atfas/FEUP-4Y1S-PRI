@@ -18,6 +18,9 @@ from typing import Any
 
 FACETS = ("gameplay", "species", "artist")
 SOLR_FIELDS = {facet: f"vec_{facet}" for facet in FACETS}
+# Mean of the facet vectors that exist for a document, renormalised. Lets a
+# query search one combined representation instead of fusing three lists.
+MEAN_FIELD = "vec_mean"
 
 
 @dataclass(frozen=True)
@@ -167,7 +170,7 @@ def encode(
 
 
 def schema_payload(spec: ModelSpec, *, stored: bool = True) -> dict[str, Any]:
-    """Solr Schema API commands for the three facet vector fields."""
+    """Solr Schema API commands for the facet vector fields and their mean."""
     return {
         "add-field-type": [
             {
@@ -180,13 +183,13 @@ def schema_payload(spec: ModelSpec, *, stored: bool = True) -> dict[str, Any]:
         ],
         "add-field": [
             {
-                "name": SOLR_FIELDS[facet],
+                "name": field,
                 "type": spec.vector_type,
                 "indexed": True,
                 "stored": stored,
                 "multiValued": False,
             }
-            for facet in FACETS
+            for field in (*SOLR_FIELDS.values(), MEAN_FIELD)
         ],
     }
 
