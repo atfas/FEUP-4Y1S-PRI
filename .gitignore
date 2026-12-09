@@ -5,6 +5,8 @@ data/*
 data/_solr/databank.json
 data/_solr/databank_semantic_*.json
 data/_solr/semantic_schema_*.json
+data/_solr/databank_clip*.json
+data/_solr/clip_schema*.json
 
 .venv/
 # Hugging Face model cache when HF_HOME=.cache/huggingface
