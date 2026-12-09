@@ -10,155 +10,155 @@ card:chatot-rebel-clash-142 0
 card:shuckle-lost-thunder-16 0
 card:reuniclus-silver-tempest-78 1
 card:maxie-s-hidden-ball-trick-primal-clash-133 1
-card:underground-lake-skyridge-141
-card:candela-pokemon-go-65
-card:foongus-steam-siege-12
-card:ninjask-legends-awakened-67
-card:lampent-rebel-clash-32
-card:manaphy-plasma-storm-34
-card:blaziken-ex-ruby-sapphire-3
-card:simisear-burning-shadows-23
-card:egg-incubator-pokemon-go-66
-card:blanche-pokemon-go-64
-card:victini-xy-promo-117
-card:plusle-secret-wonders-36
-card:dialga-platinum-5
-card:energy-pickup-legends-awakened-132
-card:kingdra-legends-awakened-7
-card:wondrous-patch-phantasmal-flames-94
-card:energy-sticker-151-159
-card:garchomp-lv-x-majestic-dawn-97
-card:super-rod-neo-genesis-103
-card:old-rod-neo-revelation-64
-card:combee-stormfront-57
-card:victini-fusion-strike-36
-card:naganadel-gx-unified-minds-160
-card:heatmor-fusion-strike-41
-card:banette-celestial-storm-65
-card:eelektrik-noble-victories-40
-card:alomomola-guardians-rising-36
-card:eldegoss-v-rebel-clash-19
-card:drifloon-majestic-dawn-61
-card:yamper-battle-styles-52
-card:dusknoir-fb-supreme-victors-26
-card:energy-recycle-system-ex-dragon-84
-card:empoleon-brilliant-stars-37
-card:honchkrow-supreme-victors-29
-card:blaziken-dragon-majesty-6
-card:tapu-koko-team-up-51
-card:metal-saucer-sword-shield-170
-card:aqua-patch-guardians-rising-119
-card:swampert-great-encounters-9
-card:dark-patch-dark-explorers-93
-card:energy-retrieval-base-set-81
-card:holon-farmer-ex-delta-species-91
-card:energy-restore-expedition-141
-card:pokemon-retriever-ex-team-rocket-returns-84
-card:spark-pokemon-go-70
-card:fossil-excavation-map-forbidden-light-107
-card:drifblim-stormfront-16
-card:roserade-lost-origin-15
-card:grumpig-fates-collide-31
-card:roseanne-s-backup-brilliant-stars-148
-card:sacred-ash-flashfire-96
-card:pal-pad-flashfire-92
-card:energy-recycler-ancient-origins-72
-card:ordinary-rod-sword-shield-171
-card:great-haul-net-chaos-rising-78
-card:rescue-stretcher-guardians-rising-130
-card:eco-arm-ancient-origins-71
-card:drilbur-cosmic-eclipse-114
-card:excadrill-unified-minds-119
-card:special-charge-steam-siege-105
-card:nidorina-team-up-55
-card:cleffa-skyridge-48
-card:lana-s-fishing-rod-cosmic-eclipse-195
-card:togetic-roaring-skies-44
-card:shaymin-crown-zenith-115
-card:magnemite-astral-radiance-105
-card:brock-s-grit-evolutions-74
-card:musharna-phantom-forces-40
-card:flabebe-forbidden-light-84
-card:molayne-unbroken-bonds-181
-card:urn-of-vitality-battle-styles-139
-card:lanturn-lost-thunder-74
-card:manaphy-ultra-prism-42
-card:electrocharger-team-up-139
-card:floatzel-flashfire-29
-card:dialga-30th-celebration-103
-card:simipour-xy-38
-card:miriam-scarlet-violet-179
-card:recycle-fossil-61
-card:trubbish-noble-victories-48
-card:pokemon-retransfer-vending-s3
-card:team-yell-s-cheer-brilliant-stars-149
-card:energy-charge-neo-genesis-85
-card:karen-xy-promo-177
-card:infernape-steam-siege-20
-card:shuckle-rebel-clash-5
-card:greedent-chilling-reign-128
-card:phione-legendary-treasures-36
-card:lysandre-s-trump-card-phantom-forces-99
-card:spiritomb-chilling-reign-103
-card:aipom-neo-genesis-26
-card:mewtwo-unbroken-bonds-75
-card:relicanth-silver-tempest-44
-card:bunnelby-primal-clash-121
-card:good-rod-unleashed-76
-card:pokemon-rescue-platinum-115
-card:reboot-pod-temporal-forces-158
-card:computer-search-base-set-71
-card:tool-scrapper-dragons-exalted-116
-card:pokestop-pokemon-go-68
-card:dangerous-drill-team-up-138
-card:gothitelle-furious-fists-41
-card:trash-exchange-gym-heroes-126
-card:giant-stump-ex-legend-maker-75
-card:hole-digging-shovel-perfect-order-74
-card:precious-trolley-surging-sparks-185
-card:revitalizer-generations-70
-card:buddy-buddy-rescue-breakthrough-135
-card:great-catcher-cosmic-eclipse-192
-card:rescue-carrier-evolving-skies-154
-card:return-label-team-up-153
-card:gyarados-dragon-majesty-20
-card:salamence-ex-ex-power-keepers-96
-card:dowsing-machine-plasma-storm-128
-card:poke-drawer-stormfront-89
-card:junk-arm-triumphant-87
-card:machop-151-66
-card:super-scoop-up-neo-genesis-98
-card:dragonite-ex-evolutions-72
-card:mightyena-ex-deoxys-12
-card:hand-trimmer-temporal-forces-150
-card:delcatty-ex-ruby-sapphire-29
-card:tyranitar-ex-ex-unseen-forces-111
-card:collapsed-stadium-brilliant-stars-137
-card:dhelmise-surging-sparks-10
-card:camerupt-ex-deoxys-4
-card:weedle-rising-rivals-86
-card:groudon-call-of-legends-6
-card:bill-s-maintenance-expedition-137
-card:silent-lab-primal-clash-140
-card:pangoro-furious-fists-68
-card:treasure-tracker-prismatic-evolutions-131
-card:gabite-mysterious-treasures-48
-card:pidgeot-v-lost-origin-137
-card:n-s-pp-up-journey-together-153
-card:bill-s-transfer-151-156
-card:ursaluna-astral-radiance-124
-card:custom-catcher-lost-thunder-171
-card:relicanth-lost-origin-101
-card:buddy-buddy-poffin-temporal-forces-144
-card:houndoom-ex-breakthrough-21
-card:pokemon-communication-heartgold-soulsilver-98
-card:delcatty-xy-105
-card:traveling-salesman-aquapolis-137
-card:mawile-ex-power-keepers-17
-card:galvantula-team-up-48
-card:night-stretcher-shrouded-fable-61
-card:pidgeot-ex-obsidian-flames-164
-card:shiftry-breakpoint-73
-card:red-card-xy-124
-card:u-turn-board-unified-minds-211
-card:town-store-obsidian-flames-196
+card:underground-lake-skyridge-141 1
+card:candela-pokemon-go-65 0
+card:foongus-steam-siege-12 0
+card:ninjask-legends-awakened-67 0
+card:lampent-rebel-clash-32 0
+card:manaphy-plasma-storm-34 0
+card:blaziken-ex-ruby-sapphire-3 0
+card:simisear-burning-shadows-23 0
+card:egg-incubator-pokemon-go-66 0
+card:blanche-pokemon-go-64 0
+card:victini-xy-promo-117 0
+card:plusle-secret-wonders-36 0
+card:dialga-platinum-5 1
+card:energy-pickup-legends-awakened-132 0
+card:kingdra-legends-awakened-7 0
+card:wondrous-patch-phantasmal-flames-94 0
+card:energy-sticker-151-159 0
+card:garchomp-lv-x-majestic-dawn-97 1
+card:super-rod-neo-genesis-103 1
+card:old-rod-neo-revelation-64 1
+card:combee-stormfront-57 1
+card:victini-fusion-strike-36 0
+card:naganadel-gx-unified-minds-160 0
+card:heatmor-fusion-strike-41 0
+card:banette-celestial-storm-65 1
+card:eelektrik-noble-victories-40 0
+card:alomomola-guardians-rising-36 1
+card:eldegoss-v-rebel-clash-19 1
+card:drifloon-majestic-dawn-61 1
+card:yamper-battle-styles-52 0
+card:dusknoir-fb-supreme-victors-26 0
+card:energy-recycle-system-ex-dragon-84 0
+card:empoleon-brilliant-stars-37 1
+card:honchkrow-supreme-victors-29 1
+card:blaziken-dragon-majesty-6 0
+card:tapu-koko-team-up-51 0
+card:metal-saucer-sword-shield-170 0
+card:aqua-patch-guardians-rising-119 0
+card:swampert-great-encounters-9 0
+card:dark-patch-dark-explorers-93 0
+card:energy-retrieval-base-set-81 0
+card:holon-farmer-ex-delta-species-91 1
+card:energy-restore-expedition-141 0
+card:pokemon-retriever-ex-team-rocket-returns-84 1
+card:spark-pokemon-go-70 0
+card:fossil-excavation-map-forbidden-light-107 0
+card:drifblim-stormfront-16 0
+card:roserade-lost-origin-15 0
+card:grumpig-fates-collide-31 1
+card:roseanne-s-backup-brilliant-stars-148 1
+card:sacred-ash-flashfire-96 1
+card:pal-pad-flashfire-92 1
+card:energy-recycler-ancient-origins-72 0
+card:ordinary-rod-sword-shield-171 1
+card:great-haul-net-chaos-rising-78 1
+card:rescue-stretcher-guardians-rising-130 1
+card:eco-arm-ancient-origins-71 0
+card:drilbur-cosmic-eclipse-114 1
+card:excadrill-unified-minds-119 1
+card:special-charge-steam-siege-105 0
+card:nidorina-team-up-55 1
+card:cleffa-skyridge-48 0
+card:lana-s-fishing-rod-cosmic-eclipse-195 1
+card:togetic-roaring-skies-44 0
+card:shaymin-crown-zenith-115 0
+card:magnemite-astral-radiance-105 0
+card:brock-s-grit-evolutions-74 1
+card:musharna-phantom-forces-40 1
+card:flabebe-forbidden-light-84 1
+card:molayne-unbroken-bonds-181 0
+card:urn-of-vitality-battle-styles-139 0
+card:lanturn-lost-thunder-74 0
+card:manaphy-ultra-prism-42 0
+card:electrocharger-team-up-139 1
+card:floatzel-flashfire-29 1
+card:dialga-30th-celebration-103 1
+card:simipour-xy-38 1
+card:miriam-scarlet-violet-179 1
+card:recycle-fossil-61 1
+card:trubbish-noble-victories-48 1
+card:pokemon-retransfer-vending-s3 1
+card:team-yell-s-cheer-brilliant-stars-149 1
+card:energy-charge-neo-genesis-85 0
+card:karen-xy-promo-177 1
+card:infernape-steam-siege-20 0
+card:shuckle-rebel-clash-5 0
+card:greedent-chilling-reign-128 0
+card:phione-legendary-treasures-36 1
+card:lysandre-s-trump-card-phantom-forces-99 0
+card:spiritomb-chilling-reign-103 1
+card:aipom-neo-genesis-26 1
+card:mewtwo-unbroken-bonds-75 0
+card:relicanth-silver-tempest-44 1
+card:bunnelby-primal-clash-121 1
+card:good-rod-unleashed-76 1
+card:pokemon-rescue-platinum-115 1
+card:reboot-pod-temporal-forces-158 0
+card:computer-search-base-set-71 0
+card:tool-scrapper-dragons-exalted-116 0
+card:pokestop-pokemon-go-68 0
+card:dangerous-drill-team-up-138 1
+card:gothitelle-furious-fists-41 0
+card:trash-exchange-gym-heroes-126 1
+card:giant-stump-ex-legend-maker-75 0
+card:hole-digging-shovel-perfect-order-74 0
+card:precious-trolley-surging-sparks-185 1
+card:revitalizer-generations-70 1
+card:buddy-buddy-rescue-breakthrough-135 1
+card:great-catcher-cosmic-eclipse-192 
+card:rescue-carrier-evolving-skies-154 1
+card:return-label-team-up-153 1
+card:gyarados-dragon-majesty-20 0
+card:salamence-ex-ex-power-keepers-96 0
+card:dowsing-machine-plasma-storm-128 0
+card:poke-drawer-stormfront-89 0
+card:junk-arm-triumphant-87 0
+card:machop-151-66 0
+card:super-scoop-up-neo-genesis-98 1
+card:dragonite-ex-evolutions-72 1
+card:mightyena-ex-deoxys-12 0
+card:hand-trimmer-temporal-forces-150 0
+card:delcatty-ex-ruby-sapphire-29 0
+card:tyranitar-ex-ex-unseen-forces-111 0
+card:collapsed-stadium-brilliant-stars-137 0
+card:dhelmise-surging-sparks-10 1
+card:camerupt-ex-deoxys-4 0
+card:weedle-rising-rivals-86 1
+card:groudon-call-of-legends-6 0
+card:bill-s-maintenance-expedition-137 0
+card:silent-lab-primal-clash-140 0
+card:pangoro-furious-fists-68 0
+card:treasure-tracker-prismatic-evolutions-131 0
+card:gabite-mysterious-treasures-48 0
+card:pidgeot-v-lost-origin-137 0
+card:n-s-pp-up-journey-together-153 0
+card:bill-s-transfer-151-156 0
+card:ursaluna-astral-radiance-124 1
+card:custom-catcher-lost-thunder-171 1
+card:relicanth-lost-origin-101 0
+card:buddy-buddy-poffin-temporal-forces-144 1
+card:houndoom-ex-breakthrough-21 0
+card:pokemon-communication-heartgold-soulsilver-98 0
+card:delcatty-xy-105 0
+card:traveling-salesman-aquapolis-137 1
+card:mawile-ex-power-keepers-17 0
+card:galvantula-team-up-48 1
+card:night-stretcher-shrouded-fable-61 1
+card:pidgeot-ex-obsidian-flames-164 0
+card:shiftry-breakpoint-73 0
+card:red-card-xy-124 0
+card:u-turn-board-unified-minds-211 1
+card:town-store-obsidian-flames-196 0
