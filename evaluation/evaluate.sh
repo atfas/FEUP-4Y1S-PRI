@@ -11,6 +11,9 @@ SOLR_PORT="${SOLR_PORT:-8983}"
 SOLR_URI="${SOLR_URI:-http://localhost:${SOLR_PORT}/solr}"
 SYSTEM="${SYSTEM:-}"
 MODEL="${MODEL:-minilm}"
+CLIP_CORE="${CLIP_CORE:-cards_clip}"
+FUSION="${FUSION:-rrf}"
+IMAGE_WEIGHT="${IMAGE_WEIGHT:-0.5}"
 
 case "${SYSTEM}" in
     default|advanced)
@@ -23,8 +26,18 @@ case "${SYSTEM}" in
         OUTPUT_DIR="${EVALUATION_DIR}/output/semantic_${MODEL}"
         SYSTEM_CONFIG=""
         ;;
+    clip)
+        SOLR_CORE="${CLIP_CORE}"
+        OUTPUT_DIR="${EVALUATION_DIR}/output/clip"
+        SYSTEM_CONFIG=""
+        ;;
+    multimodal)
+        SOLR_CORE="${SOLR_CORE:-cards_${MODEL}}"
+        OUTPUT_DIR="${EVALUATION_DIR}/output/multimodal_${MODEL}"
+        SYSTEM_CONFIG=""
+        ;;
     *)
-        printf 'Set SYSTEM to default, advanced or semantic.\n' >&2
+        printf 'Set SYSTEM to default, advanced, semantic, clip, or multimodal.\n' >&2
         exit 1
         ;;
 esac
@@ -35,7 +48,7 @@ if [[ ! -x "${TREC_EVAL_BIN}" ]]; then
     exit 1
 fi
 
-if [[ "${SYSTEM}" != "semantic" ]]; then
+if [[ "${SYSTEM}" == "default" || "${SYSTEM}" == "advanced" ]]; then
     printf 'Selecting %s search system on %s/%s...\n' "${SYSTEM}" "${SOLR_URI%/}" "${SOLR_CORE}" >&2
     curl --fail --silent --show-error \
         --request POST \
@@ -55,9 +68,15 @@ actual = json.load(sys.stdin)["config"]["requestHandler"]["/select"]
 if actual.get("class") != expected["class"] or actual.get("defaults") != expected["defaults"]:
     raise SystemExit(f"Failed to activate SYSTEM={sys.argv[2]}: Solr /select configuration does not match.")
 ' "${SYSTEM_CONFIG}" "${SYSTEM}"
-else
+elif [[ "${SYSTEM}" == "semantic" ]]; then
     printf 'Running semantic queries with model %s on %s/%s...\n' \
         "${MODEL}" "${SOLR_URI%/}" "${SOLR_CORE}" >&2
+elif [[ "${SYSTEM}" == "clip" ]]; then
+    printf 'Running CLIP image queries on %s/%s...\n' \
+        "${SOLR_URI%/}" "${CLIP_CORE}" >&2
+else
+    printf 'Running multimodal queries (CLIP %s + %s %s, fusion=%s, img_w=%s)...\n' \
+        "${CLIP_CORE}" "${MODEL}" "${SOLR_CORE}" "${FUSION}" "${IMAGE_WEIGHT}" >&2
 fi
 
 mkdir -p "${OUTPUT_DIR}"
@@ -71,6 +90,24 @@ if [[ "${SYSTEM}" == "semantic" ]]; then
         --uri "${SOLR_URI}" \
         --core "${SOLR_CORE}" \
         --model "${MODEL}" \
+        > "${OUTPUT_DIR}/results.trec"
+elif [[ "${SYSTEM}" == "clip" ]]; then
+    uv run python "${EVALUATION_DIR}/scripts/query_clip.py" \
+        --queries "${QUERIES_DIR}" \
+        --uri "${SOLR_URI}" \
+        --clip-core "${CLIP_CORE}" \
+        --explain-out "${OUTPUT_DIR}/explain.json" \
+        > "${OUTPUT_DIR}/results.trec"
+elif [[ "${SYSTEM}" == "multimodal" ]]; then
+    uv run python "${EVALUATION_DIR}/scripts/query_clip.py" \
+        --queries "${QUERIES_DIR}" \
+        --uri "${SOLR_URI}" \
+        --clip-core "${CLIP_CORE}" \
+        --text-model "${MODEL}" \
+        --text-core "${SOLR_CORE}" \
+        --fusion "${FUSION}" \
+        --image-weight "${IMAGE_WEIGHT}" \
+        --explain-out "${OUTPUT_DIR}/explain.json" \
         > "${OUTPUT_DIR}/results.trec"
 else
     uv run python "${EVALUATION_DIR}/scripts/query_solr.py" \
