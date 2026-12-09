@@ -1,15 +1,18 @@
-.PHONY: all pipeline eda exploratory flatten evaluate post-eval report clean embed semantic-start semantic-query
+.PHONY: all pipeline eda exploratory flatten evaluate post-eval report clean embed semantic-start semantic-query graphs
 
 # Semantic search model (see semantic/models.py): minilm | gemma1 | gemma2
 MODEL ?= minilm
 # Query strategy: fused (3 KNN + fusion) | mean (vec_mean) | solr (3 KNN OR-ed)
 STRATEGY ?= fused
+# JSON field embedded as the query text: query | information_need | ...
+QUERY_FIELD ?= query
 # Pool retrieved-but-unjudged docs into the qrels of the query being tested.
 SYNC_QRELS ?= 1
 
 export SYSTEM
 export MODEL
 export STRATEGY
+export QUERY_FIELD
 
 SEMANTIC_DATA = data/_solr/databank_semantic_$(MODEL).json
 SEMANTIC_SCHEMA = data/_solr/semantic_schema_$(MODEL).json
@@ -59,16 +62,16 @@ post-eval:
 	fi
 	@$(MAKE) evaluate
 	@if [ -z "$(QUERY)" ]; then \
-		echo "Error: QUERY argument is missing. Usage: make post-eval SYSTEM=default QUERY=0001" >&2; \
+		echo "Error: QUERY argument is missing. Usage: make post-eval SYSTEM=default QUERY=\"0001 0002\"" >&2; \
 		exit 1; \
 	fi
 	@if [ "$(SYNC_QRELS)" = "1" ]; then \
 		python3 evaluation/scripts/update_qrels.py \
-			--results "$(EVAL_OUTPUT)/results.trec" --query "$(QUERY)"; \
+			--results "$(EVAL_OUTPUT)/results.trec" --query $(QUERY); \
 	else \
 		echo "Skipping qrels sync (SYNC_QRELS=0)."; \
 	fi
-	python3 evaluation/scripts/export_card.py --query "$(QUERY)" --out-dir "$(EVAL_OUTPUT)/cards"
+	python3 evaluation/scripts/export_card.py --query $(QUERY) --out-dir "$(EVAL_OUTPUT)/cards"
 
 # Flatten Schemaless
 flatten:
@@ -99,6 +102,11 @@ semantic-query:
 		--query "$(Q)" --top-k $(or $(TOP_K),10) \
 		--strategy $(STRATEGY) \
 		$(if $(FUSION),--fusion $(FUSION),)
+
+# Run every system and render the metric graphs -> evaluation/output/graphs/
+# Optional: ARGS="--no-run" or ARGS="--systems default semantic_minilm_mean"
+graphs:
+	uv run python evaluation/scripts/eval_graphs.py $(ARGS)
 
 # Needs a LaTeX installation with the acmart class (or upload report/ to Overleaf)
 report:

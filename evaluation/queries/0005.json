@@ -1,5 +1,6 @@
 {
   "query": "realistic style",
+  "information_need": "A collector wants to discover Pokémon cards illustrated in a realistic style.",
   "fields": "id,score",
   "limit": 50,
   "sort": "score desc,id asc"

@@ -1,0 +1,7 @@
+{
+  "query": "(discard OR remove OR can't attach) Energy opponent's",
+  "information_need":"Cards that remove, discard, or prevent the attachment of Energy on your opponent's Pokémon.",
+  "fields": "id,score",
+  "limit": 50,
+  "sort": "score desc,id asc"
+}

@@ -44,6 +44,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--core", help="Solr core (default: cards_<model>)")
     parser.add_argument("--model", default="minilm", help="model key from the registry")
     parser.add_argument(
+        "--query-field",
+        default="query",
+        help=(
+            "JSON field to embed as the query text (default: query). "
+            "Use information_need to embed the longer information-need description."
+        ),
+    )
+    parser.add_argument(
         "--strategy",
         choices=("fused", "mean", "solr"),
         default="fused",
@@ -111,9 +119,16 @@ def main() -> None:
 
         try:
             request = json.loads(query_file.read_text(encoding="utf-8"))
-            text = request["query"]
-        except (OSError, json.JSONDecodeError, KeyError) as error:
-            raise SystemExit(f"Could not read a query string from {query_file}: {error}") from error
+        except (OSError, json.JSONDecodeError) as error:
+            raise SystemExit(f"Could not read {query_file}: {error}") from error
+
+        # Prefer the requested field (e.g. information_need) and fall back to
+        # the short query string when it is absent.
+        text = request.get(args.query_field) or request.get("query")
+        if not text:
+            raise SystemExit(
+                f"{query_file} has neither {args.query_field!r} nor 'query'."
+            )
 
         limit = int(request.get("limit", 50))
         # One vector per query: every facet field is searched with it and the

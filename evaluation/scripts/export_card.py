@@ -25,14 +25,25 @@ def image_links(document):
 
 
 def query_id_arg(value: str) -> int:
-    """Accept 1, 0001, etc. and return an int between 1 and 5."""
+    """Accept 1, 0001, etc. and return a positive int."""
     try:
         number = int(value)
     except ValueError:
         raise argparse.ArgumentTypeError(f"invalid query {value!r}")
-    if not 1 <= number <= 5:
-        raise argparse.ArgumentTypeError("query must be between 0001 and 0005")
+    if number < 1:
+        raise argparse.ArgumentTypeError("query must be a positive number, e.g. 0001")
     return number
+
+
+def expand_queries(values: list[str]) -> list[int]:
+    """Accept ``0006 0007`` or ``0006,0007`` and return unique ids in order."""
+    return list(
+        dict.fromkeys(
+            query_id_arg(part)
+            for value in values
+            for part in value.replace(",", " ").split()
+        )
+    )
 
 
 def unjudged_ids(qrels_file: Path) -> list[str]:
@@ -63,27 +74,31 @@ def clear_exported_cards(out_dir: Path) -> int:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Print image links for every unjudged card in a query's qrels file.")
-    parser.add_argument("--query", "-q", type=query_id_arg, required=True, help="query to review: 0001 to 0005 (1 to 5 also works)")
+    parser = argparse.ArgumentParser(description="Print image links for every unjudged card in one or more qrels files.")
+    parser.add_argument(
+        "--query",
+        "-q",
+        nargs="+",
+        required=True,
+        help="queries to review: 0001, '0001 0002' or 0001,0002",
+    )
     parser.add_argument("--data", type=Path, default=DEFAULT_DATA)
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
     parser.add_argument("--qrels-dir", type=Path, default=DEFAULT_QRELS_DIR)
     args = parser.parse_args()
 
-    qrels_file = args.qrels_dir / f"{args.query:04d}.txt"
-    if not qrels_file.exists():
-        raise SystemExit(f"No qrels file found at {qrels_file}")
-
-    todo = unjudged_ids(qrels_file)
+    queries = expand_queries(args.query)
+    qrels_files = {}
+    for query in queries:
+        qrels_file = args.qrels_dir / f"{query:04d}.txt"
+        if not qrels_file.exists():
+            raise SystemExit(f"No qrels file found at {qrels_file}")
+        qrels_files[query] = qrels_file
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
     removed = clear_exported_cards(args.out_dir)
     if removed:
         print(f"Cleared {removed} previously exported card file(s).")
-
-    if not todo:
-        print(f"Query {args.query:04d}: no unjudged cards.")
-        return
 
     documents = {
         doc["id"]: doc
@@ -91,30 +106,36 @@ def main() -> None:
         if "id" in doc
     }
 
-    print(f"Query {args.query:04d}: {len(todo)} unjudged cards\n")
     missing = []
-    for card_id in todo:
-        document = documents.get(card_id)
-        if document is None:
-            missing.append(card_id)
+    for query, qrels_file in qrels_files.items():
+        todo = unjudged_ids(qrels_file)
+        if not todo:
+            print(f"Query {query:04d}: no unjudged cards.")
             continue
 
-        filename = re.sub(r"[^0-9A-Za-z_-]", "_", card_id) + ".json"
-        out_path = args.out_dir / filename
-        out_path.write_text(json.dumps(document, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"Query {query:04d}: {len(todo)} unjudged cards\n")
+        for card_id in todo:
+            document = documents.get(card_id)
+            if document is None:
+                missing.append(card_id)
+                continue
 
-        print(card_id)
-        links = image_links(document)
-        if links:
-            for link in links:
-                print(f"  {link}")
-        else:
-            print("  No image links found.")
-        print()
+            filename = re.sub(r"[^0-9A-Za-z_-]", "_", card_id) + ".json"
+            out_path = args.out_dir / filename
+            out_path.write_text(json.dumps(document, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+            print(card_id)
+            links = image_links(document)
+            if links:
+                for link in links:
+                    print(f"  {link}")
+            else:
+                print("  No image links found.")
+            print()
 
     if missing:
         print(f"Not found in {args.data.name} ({len(missing)}):")
-        for card_id in missing:
+        for card_id in dict.fromkeys(missing):
             print(f"  {card_id}")
 
 

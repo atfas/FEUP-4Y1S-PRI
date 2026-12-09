@@ -1,5 +1,6 @@
 {
   "query": "move discard energy",
+  "information_need": "A player wants to find cards whose abilities or attacks manipulate Energy, such as attaching, moving, discarding, or recovering Energy",
   "fields": "id,score",
   "limit": 50,
   "sort": "score desc,id asc"

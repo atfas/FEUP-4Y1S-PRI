@@ -99,6 +99,7 @@ if [[ "${SYSTEM}" == "semantic" ]]; then
         --core "${SOLR_CORE}" \
         --model "${MODEL}" \
         --strategy "${STRATEGY:-fused}" \
+        --query-field "${QUERY_FIELD:-query}" \
         > "${OUTPUT_DIR}/results.trec"
 else
     uv run python "${EVALUATION_DIR}/scripts/query_solr.py" \
