@@ -21,8 +21,14 @@ if str(PROJECT_ROOT) not in sys.path:
 
 import requests
 
-from semantic.models import FACETS, SOLR_FIELDS, encode, get_spec, load_model
-from semantic.query_embedding import fuse, parse_weights, search_facet
+from semantic.models import FACETS, MEAN_FIELD, SOLR_FIELDS, encode, get_spec, load_model
+from semantic.query_embedding import (
+    check_core,
+    fuse,
+    parse_weights,
+    search_facet,
+    search_fields,
+)
 
 
 def parse_args() -> argparse.Namespace:
@@ -38,9 +44,22 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--core", help="Solr core (default: cards_<model>)")
     parser.add_argument("--model", default="minilm", help="model key from the registry")
     parser.add_argument(
-        "--facets",
-        default=",".join(FACETS),
-        help=f"comma-separated facets to search (default: {','.join(FACETS)})",
+        "--query-field",
+        default="query",
+        help=(
+            "JSON field to embed as the query text (default: query). "
+            "Use information_need to embed the longer information-need description."
+        ),
+    )
+    parser.add_argument(
+        "--strategy",
+        choices=("fused", "mean", "solr"),
+        default="fused",
+        help=(
+            "fused: one KNN per facet then fuse (default); "
+            "mean: one KNN on vec_mean, the mean of the facet vectors; "
+            "solr: one request with the three KNN clauses OR-ed"
+        ),
     )
     parser.add_argument(
         "--fusion",
@@ -73,10 +92,6 @@ def main() -> None:
     args = parse_args()
     spec = get_spec(args.model)
     core = args.core or spec.core
-    facets = tuple(part.strip() for part in args.facets.split(",") if part.strip())
-    unknown = set(facets) - set(FACETS)
-    if unknown:
-        raise SystemExit(f"Unknown facets {sorted(unknown)}; choose from {FACETS}.")
     weights = parse_weights(args.weights)
     run_id = args.run_id or f"semantic_{spec.key}"
 
@@ -84,13 +99,15 @@ def main() -> None:
     if not query_files:
         raise SystemExit(f"No query JSON files found in {args.queries}")
 
+    base = solr_base(args.uri)
+    check_core(base, core, spec.key)
+
     model = load_model(spec.key, device=args.device)
     session = requests.Session()
-    base = solr_base(args.uri)
 
     print(
-        f"model {spec.key} | core {core} | fusion {args.fusion} | "
-        f"facets {', '.join(facets)}",
+        f"model {spec.key} | core {core} | strategy {args.strategy} | "
+        f"fusion {args.fusion} | facets {', '.join(FACETS)}",
         file=sys.stderr,
     )
 
@@ -102,30 +119,56 @@ def main() -> None:
 
         try:
             request = json.loads(query_file.read_text(encoding="utf-8"))
-            text = request["query"]
-        except (OSError, json.JSONDecodeError, KeyError) as error:
-            raise SystemExit(f"Could not read a query string from {query_file}: {error}") from error
+        except (OSError, json.JSONDecodeError) as error:
+            raise SystemExit(f"Could not read {query_file}: {error}") from error
+
+        # Prefer the requested field (e.g. information_need) and fall back to
+        # the short query string when it is absent.
+        text = request.get(args.query_field) or request.get("query")
+        if not text:
+            raise SystemExit(
+                f"{query_file} has neither {args.query_field!r} nor 'query'."
+            )
 
         limit = int(request.get("limit", 50))
+        # One vector per query: every facet field is searched with it and the
+        # per-facet lists are fused below, so all three views stay available.
+        vector = encode(
+            model,
+            spec,
+            [text],
+            kind="query",
+            show_progress_bar=False,
+        )[0]
         per_facet = {}
-        for facet in facets:
-            vector = encode(
-                model,
-                spec,
-                [text],
-                kind="query",
-                show_progress_bar=False,
-            )[0]
-            per_facet[facet] = search_facet(
+        weights_local = weights
+        if args.strategy == "mean":
+            per_facet["mean"] = search_facet(
+                session, base, core, MEAN_FIELD, vector, max(args.candidates, limit)
+            )
+            weights_local = {"mean": 1.0}
+        elif args.strategy == "solr":
+            per_facet["all"] = search_fields(
                 session,
                 base,
                 core,
-                SOLR_FIELDS[facet],
+                tuple(SOLR_FIELDS.values()),
                 vector,
                 max(args.candidates, limit),
             )
+            weights_local = {"all": 1.0}
+        else:
+            for facet in FACETS:
+                per_facet[facet] = search_facet(
+                    session,
+                    base,
+                    core,
+                    SOLR_FIELDS[facet],
+                    vector,
+                    max(args.candidates, limit),
+                )
 
-        hits = fuse(per_facet, args.fusion, weights, limit)
+        hits = fuse(per_facet, args.fusion, weights_local, limit)
         print(f"  {query_id}: {len(hits)} results", file=sys.stderr)
         for rank, hit in enumerate(hits, start=1):
             print(f"{query_id} Q0 {hit.doc_id} {rank} {hit.score} {run_id}")

@@ -29,6 +29,7 @@ import numpy as np
 
 from semantic.models import (
     FACETS,
+    MEAN_FIELD,
     SOLR_FIELDS,
     encode,
     get_spec,
@@ -123,6 +124,24 @@ def embed_facet(model, spec, texts: list[str], batch_size: int | None):
     return dict(zip(positions, vectors.tolist(), strict=True))
 
 
+def add_mean_vectors(documents: list[dict]) -> None:
+    """Add ``vec_mean``: the renormalised mean of a document's facet vectors.
+
+    Only facets that produced a vector participate, so Trainer/Energy cards are
+    the mean of their gameplay and artist vectors. Documents without any facet
+    vector get no mean field, matching how empty facets are skipped.
+    """
+    for document in documents:
+        vectors = [document[field] for field in SOLR_FIELDS.values() if field in document]
+        if not vectors:
+            continue
+        mean = np.mean(np.asarray(vectors, dtype="float32"), axis=0)
+        norm = float(np.linalg.norm(mean))
+        if norm == 0.0:
+            continue
+        document[MEAN_FIELD] = np.round(mean / norm, 6).tolist()
+
+
 def write_json(payload, path: Path | None) -> None:
     stream = path.open("w", encoding="utf-8") if path else sys.stdout
     with stream:
@@ -171,6 +190,13 @@ def main() -> None:
             f"  {facet}: {len(vectors)}/{len(documents)} vectors -> {field}",
             file=sys.stderr,
         )
+
+    add_mean_vectors(documents)
+    filled = sum(1 for document in documents if MEAN_FIELD in document)
+    print(
+        f"  mean: {filled}/{len(documents)} vectors -> {MEAN_FIELD}",
+        file=sys.stderr,
+    )
 
     write_json(documents, args.output)
     elapsed = time.perf_counter() - started

@@ -16,7 +16,8 @@ evaluation/
 │   ├── solr2trec.py      # Solr JSON responses -> TREC run format
 │   ├── qrels2trec.py     # qrels files -> TREC qrels (skips unjudged entries)
 │   ├── update_qrels.py   # add retrieved-but-unjudged docs to a qrels file
-│   └── export_card.py    # print image links for every unjudged card
+│   ├── export_card.py    # print image links for every unjudged card
+│   └── eval_graphs.py    # run systems and plot the metrics
 ├── build_trec_eval.sh  # clone and build trec_eval
 └── output/
     ├── default/          # default-system results and metrics
@@ -36,6 +37,7 @@ Each query file must be named with a numeric topic ID, for example
 ```json
 {
   "query": "attacks discard pile",
+  "information_need": "Cards whose attacks or abilities interact with the discard pile",
   "fields": "id,score",
   "limit": 30,
   "sort": "score desc,id asc"
@@ -45,6 +47,13 @@ Each query file must be named with a numeric topic ID, for example
 The file is sent as-is to the Solr `select` endpoint, so `query`, `fields`,
 `limit`, `sort` and `params` follow the normal Solr JSON request API. A new
 query is added by copying an existing file and changing the `query`/`params`.
+
+`information_need` is optional and only used by the semantic system: it is a
+longer natural-language description of the topic. Embeddings usually work
+better with it than with the short keyword `query`, so pass
+`QUERY_FIELD=information_need` (or `--query-field information_need` to
+`query_semantic.py`) to embed it instead of `query`. When the field is missing
+from a query file, the script falls back to `query`.
 
 ### Qrels
 
@@ -98,9 +107,14 @@ then runs `evaluate.sh`, which:
   system remains active after evaluation; do not run evaluations for different
   systems concurrently on the same core.
 - `semantic` does not touch the `/select` handler. It queries `cards_<model>` with
-  `semantic/query_embedding.py`-style facet KNN (`query_semantic.py`) and writes to
-  `output/semantic_<model>/`. `MODEL` selects the core and must match an index built
-  with `make semantic-start MODEL=...` (`minilm`, `gemma1` or `gemma2`).
+  `semantic/query_embedding.py`-style facet KNN (`query_semantic.py`), searching
+  all three facet vectors (gameplay, species, artist) for every query and fusing
+  them, and writes to `output/semantic_<model>/`. `MODEL` selects the core and
+  must match an index built with `make semantic-start MODEL=...` (`minilm`,
+  `gemma1` or `gemma2`). `STRATEGY` selects how the vectors are combined:
+  `fused` (default, one KNN per facet then fusion), `mean` (one KNN on
+  `vec_mean`, the mean of the facet vectors) or `solr` (the three KNN clauses
+  OR-ed in a single request).
 
 All systems share the same `qrels/*.txt`; each output directory gets its own
 `qrels.trec` snapshot and its own `results.trec`, so default, advanced and every
@@ -112,6 +126,8 @@ Use another Solr port or core when needed:
 ```bash
 SOLR_PORT=8984 SOLR_CORE=cards make evaluate SYSTEM=default
 SOLR_CORE=cards_test make evaluate SYSTEM=semantic MODEL=minilm
+make evaluate SYSTEM=semantic MODEL=minilm STRATEGY=mean   # mean vector
+make evaluate SYSTEM=semantic MODEL=minilm STRATEGY=solr   # Solr-side OR
 ```
 
 ## Judging results (`make post-eval`)
@@ -124,17 +140,16 @@ judgments. It runs `make evaluate` first (so Solr must be running), then:
    and prints the document ID followed by its card image link(s). Each run
    clears the card JSON files exported by previous runs for that system first, so its `cards/`
    directory only contains the batch currently under review.
-2. With `SYNC_QRELS=1`, `update_qrels.py` also reads `output/<system>/results.trec`
-   and appends every document retrieved for the topic but missing from
-   `qrels/<topic>.txt` as an unjudged placeholder (document ID only).
-
-Qrels syncing is opt-in so evaluation runs do not modify the shared judgments
-while systems are being tuned:
+2. `update_qrels.py` reads `output/<system>/results.trec` and appends every
+   document retrieved for the topic but missing from `qrels/<topic>.txt` as an
+   unjudged placeholder (document ID only). This runs by default so every
+   strategy test adds its own results to the qrels you are judging; set
+   `SYNC_QRELS=0` to skip it.
 
 ```bash
-make post-eval SYSTEM=default QUERY=0001               # evaluate + export cards only
-make post-eval SYSTEM=default QUERY=0001 SYNC_QRELS=1  # also pool unjudged results
-make post-eval SYSTEM=semantic MODEL=minilm QUERY=0003 SYNC_QRELS=1
+make post-eval SYSTEM=default QUERY=0001               # evaluate + sync + export cards
+make post-eval SYSTEM=default QUERY=0001 SYNC_QRELS=0  # evaluate + export cards only
+make post-eval SYSTEM=semantic MODEL=minilm QUERY=0003 STRATEGY=mean
 ```
 
 The source qrels in `qrels/` are shared across systems, allowing every system to use the same
@@ -159,12 +174,41 @@ Cards saved to `output/<system>/cards/<document_id>.json` can be inspected witho
 Solr again, which is handy for images in Japanese or other languages where the
 card text needs a closer look.
 
-> `post-eval` currently accepts topics `0001` to `0005` (the scripts enforce
-> that range). `QUERY=1` and `QUERY=0001` are equivalent.
+> `QUERY` accepts one topic or a list: `QUERY=0006`, `QUERY="0006 0007 0008"` or
+> `QUERY=0006,0007,0008`. Each topic is synced and exported into its own qrels
+> file. `QUERY=1` and `QUERY=0001` are equivalent, and any numeric topic ID is
+> valid (there is no fixed upper bound).
 
-> Without `SYNC_QRELS=1`, semantic metrics are computed against BM25-pooled
-> judgments and will understate dense retrieval, because most of its top results
-> have never been judged.
+> Qrels are pooled automatically when testing a query. If you disable it with
+> `SYNC_QRELS=0`, semantic metrics are computed against BM25-pooled judgments
+> only and will understate dense retrieval, because most of its top results have
+> never been judged.
+
+## Graphs (`make graphs`)
+
+`evaluation/scripts/eval_graphs.py` runs `make evaluate` once per registered
+system, parses each `metrics.txt`, snapshots it to
+`evaluation/output/graphs/metrics/<label>.json`, and renders every registered
+graph to `evaluation/output/graphs/*.png`.
+
+```bash
+make graphs                                              # evaluate all systems + plot
+make graphs ARGS="--no-run"                             # reuse snapshots
+make graphs ARGS="--systems default semantic_minilm_mean --queries 0003 0004"
+uv run python evaluation/scripts/eval_graphs.py --list-graphs
+```
+
+Systems are registered in `SYSTEMS` and graphs in `GRAPHS` inside the script.
+Adding a graph is one decorated function; it receives
+`{system: {metric: {query_id: value}}}` (the aggregate is under query id `all`)
+and the output directory:
+
+```python
+@graph("recall_by_query", "Recall@10 for each query.")
+def recall_by_query(metrics, out_dir):
+    plot_metric_by_query(metrics, out_dir / "recall_by_query.png",
+                         "Recall@10 by query", "recall_10")
+```
 
 ## Adding a new query
 

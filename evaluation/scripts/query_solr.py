@@ -29,6 +29,9 @@ def main() -> None:
 
         try:
             query = json.loads(query_file.read_text(encoding="utf-8"))
+            # information_need is metadata for the semantic system; Solr
+            # rejects it as an unknown parameter, so never send it.
+            query.pop("information_need", None)
             response = requests.post(
                 f"{args.uri.rstrip('/')}/{args.collection}/select",
                 json=query,

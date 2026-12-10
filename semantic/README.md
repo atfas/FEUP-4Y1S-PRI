@@ -61,7 +61,7 @@ make semantic-start MODEL=minilm   # creates/recreates the cards_minilm core and
 make semantic-query MODEL=minilm Q="discard pile"
 ```
 
-`make embed` reads the flattened collection on stdin and writes it back with three new fields per
+`make embed` reads the flattened collection on stdin and writes it back with four new fields per
 document:
 
 ```json
@@ -70,16 +70,18 @@ document:
   "title": "Abra (151 63)",
   "vec_gameplay": [0.0123, -0.0456, ...],
   "vec_species": [...],
-  "vec_artist": [...]
+  "vec_artist": [...],
+  "vec_mean": [...]
 }
 ```
 
-All original fields are preserved, so the semantic core is a complete replacement for the BM25 core
-rather than an auxiliary index. Vectors are unit-normalised and rounded to six decimals.
+`vec_mean` is the renormalised mean of the facet vectors that exist for the document. All original
+fields are preserved, so the semantic core is a complete replacement for the BM25 core rather than
+an auxiliary index. Vectors are unit-normalised and rounded to six decimals.
 
 `make semantic-start` recreates the core, applies the base schema, applies the generated
 `DenseVectorField` schema, and posts the JSON. The generated schema adds one field type per
-dimension and three fields:
+dimension and four fields:
 
 ```json
 {
@@ -93,7 +95,8 @@ dimension and three fields:
   "add-field": [
     {"name": "vec_gameplay", "type": "cardVector384Cosine", "indexed": true, "stored": true},
     {"name": "vec_species",  "type": "cardVector384Cosine", "indexed": true, "stored": true},
-    {"name": "vec_artist",   "type": "cardVector384Cosine", "indexed": true, "stored": true}
+    {"name": "vec_artist",   "type": "cardVector384Cosine", "indexed": true, "stored": true},
+    {"name": "vec_mean",     "type": "cardVector384Cosine", "indexed": true, "stored": true}
   ]
 }
 ```
@@ -105,17 +108,27 @@ dashboard.
 ## Querying
 
 ```bash
-# one facet, best for a focused information need
+# all three facet views are always searched and fused
 uv run python -m semantic.query_embedding --model minilm --core cards_minilm \
-    --query "Pokémon that live in the ocean" --facets species
+    --query "discard pile"
 
-# all facets fused, machine-readable
+# machine-readable, rank-based fusion
 uv run python -m semantic.query_embedding --model minilm --core cards_minilm \
-    --query "discard pile" --fusion weighted --json
+    --query "Pokémon that live in the ocean" --fusion rrf --json
 ```
 
-The script encodes the query once per facet, issues one `{!knn f=vec_<facet> topK=N}` request per
-facet, and fuses the result lists:
+The script encodes the query once and then picks one of three strategies:
+
+| `--strategy` | Solr requests | what is searched |
+|---|---|---|
+| `fused` (default) | one per facet | `vec_gameplay`, `vec_species`, `vec_artist`, then the lists are fused |
+| `mean` | one | `vec_mean`, the mean of the facet vectors, so every card is one point |
+| `solr` | one | the three KNN clauses OR-ed, letting Solr add the clause scores |
+
+With `fused`, a query never has to declare which view of a card it is about: a Trainer card simply
+has no `vec_species`, so that facet contributes nothing for it while the other two still do.
+`mean` and `solr` need the index built with the current schema (`vec_mean` is new), so re-run
+`make embed MODEL=... && make semantic-start MODEL=...` once after pulling these changes.
 
 | `--fusion` | score | use |
 |---|---|---|
@@ -123,18 +136,19 @@ facet, and fuses the result lists:
 | `rrf` | `Σ 1/(60 + rank)` over facets | robust to score scales |
 | `weighted` | `Σ weight × facet score` | gameplay-first ranking (`0.6 / 0.2 / 0.2` by default) |
 
-`--weights` overrides the weighted defaults, `--candidates` controls how many neighbours are
-fetched per facet before fusion, and `--json` prints `{id, title, score, facets}` objects that can
-be converted to TREC for the evaluation harness.
+`--fusion` only changes how the per-facet lists are combined; with `mean`/`solr` there is a single
+list, so it keeps that list's order. `--weights` overrides the weighted defaults, `--candidates`
+controls how many neighbours are fetched per facet before fusion, and `--json` prints
+`{id, title, score, facets}` objects that can be converted to TREC for the evaluation harness.
 
-Focused queries for the report's information needs:
+Example queries for the report's information needs:
 
 ```bash
-make semantic-query Q="discard pile"                        FACETS=gameplay
-make semantic-query Q="move discard recover energy ability" FACETS=gameplay
-make semantic-query Q="Pokémon that live in the ocean"      FACETS=species
-make semantic-query Q="ability draw cards search deck"      FACETS=gameplay
-make semantic-query Q="realistic illustration style"        FACETS=artist
+make semantic-query Q="discard pile"
+make semantic-query Q="move discard recover energy ability"
+make semantic-query Q="Pokémon that live in the ocean"
+make semantic-query Q="ability draw cards search deck"
+make semantic-query Q="realistic illustration style"
 ```
 
 ## Evaluation
@@ -152,13 +166,14 @@ The semantic branch skips the `/select` system configuration used by
 `evaluation/scripts/query_semantic.py`, and writes TREC runs in the same format
 as `solr2trec.py`, so `trec_eval` is unchanged.
 
-All systems share `evaluation/qrels/`. Pooling is opt-in, so by default semantic
-metrics are measured against BM25-pooled judgments and look artificially low:
-most dense top results have never been judged. Add a semantic run's unjudged
-results to the shared qrels when reviewing a topic:
+All systems share `evaluation/qrels/`. `make post-eval` pools a run's unjudged
+results into the qrels of the topic being reviewed by default, so every strategy
+test contributes its own candidates to the same judgments. Disable it with
+`SYNC_QRELS=0` if you only want to inspect results:
 
 ```bash
-make post-eval SYSTEM=semantic MODEL=minilm QUERY=0003 SYNC_QRELS=1
+make post-eval SYSTEM=semantic MODEL=minilm QUERY=0003 STRATEGY=mean
+make post-eval SYSTEM=semantic MODEL=minilm QUERY=0003 SYNC_QRELS=0
 ```
 
 ## Files
