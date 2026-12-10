@@ -108,6 +108,12 @@ def parse_args() -> argparse.Namespace:
         default=0.5,
         help="weight for image retrieval in multimodal fusion, in [0, 1] (default: 0.5)",
     )
+    parser.add_argument(
+        "--print-agg",
+        choices=("max", "avg"),
+        default="max",
+        help="when cards_clip has per-print docs (<card_id>::p<idx>), aggregate prints by max or avg score (default: max)",
+    )
     parser.add_argument("--top-k", type=int, default=10, help="final results to return (default: 10)")
     parser.add_argument(
         "--candidates",
@@ -167,6 +173,39 @@ def search_knn(
     )
     response.raise_for_status()
     return response.json().get("response", {}).get("docs", [])
+
+
+def collapse_print_docs(
+    docs: list[dict[str, Any]],
+    *,
+    agg: str = "max",
+) -> list[dict[str, Any]]:
+    """Collapse per-print Solr docs (``<card_id>::p<idx>``) back to card level.
+
+    If the index has 1 doc per card (no ``::p`` suffix), returns ``docs`` as-is.
+    When multiple prints of the same card are retrieved, aggregates their scores
+    using ``max`` (highest-scoring print wins) or ``avg`` (mean score across the
+    card's retrieved prints), keeping the best-scoring print's URL for ``--explain``.
+    """
+    grouped: dict[str, list[dict[str, Any]]] = {}
+    for doc in docs:
+        base_id = str(doc["id"]).split("::p", 1)[0]
+        grouped.setdefault(base_id, []).append(doc)
+
+    collapsed: list[dict[str, Any]] = []
+    for base_id, group in grouped.items():
+        group_sorted = sorted(group, key=lambda d: -float(d.get("score", 0.0)))
+        best = dict(group_sorted[0])
+        best["id"] = base_id
+        if agg == "avg":
+            scores = [float(d.get("score", 0.0)) for d in group_sorted]
+            best["score"] = sum(scores) / len(scores)
+        else:
+            best["score"] = float(group_sorted[0].get("score", 0.0))
+        collapsed.append(best)
+
+    collapsed.sort(key=lambda d: (-float(d.get("score", 0.0)), str(d["id"])))
+    return collapsed
 
 
 def _first_str(value: Any) -> str:
@@ -346,14 +385,17 @@ def main() -> None:
         )
 
     session = requests.Session()
-    image_docs = search_knn(
+    raw_image_docs = search_knn(
         session,
         args.solr_url,
         args.clip_core,
         IMAGE_FIELD,
         clip_vec,
-        max(args.candidates, args.top_k),
+        max(args.candidates, args.top_k) * 2,
     )
+    image_docs = collapse_print_docs(raw_image_docs, agg=args.print_agg)[
+        : max(args.candidates, args.top_k)
+    ]
 
     text_hits = None
     if args.text_model:
