@@ -1,0 +1,6 @@
+{
+  "query": "(realistic OR semirealistic) style",
+  "fields": "id,score",
+  "limit": 50,
+  "sort": "score desc,id asc"
+}
