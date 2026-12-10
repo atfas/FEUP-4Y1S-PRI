@@ -25,6 +25,7 @@ import requests
 from image_retrieval.common import CLIP_MODEL_ID, DEFAULT_CORE, DEFAULT_MANIFEST, IMAGE_FIELD
 from image_retrieval.embed_images import load_clip_model
 from image_retrieval.query_clip import (
+    collapse_print_docs,
     fuse_multimodal,
     load_manifest_shapes,
     query_text_semantic,
@@ -52,6 +53,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--text-weights")
     parser.add_argument("--fusion", choices=("rrf", "weighted"), default="rrf")
     parser.add_argument("--image-weight", type=float, default=0.5)
+    parser.add_argument("--print-agg", choices=("max", "avg"), default="max")
     parser.add_argument("--candidates", type=int, default=100)
     parser.add_argument("--run-id", help="TREC run id (default: clip or multimodal_<text-model>)")
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
@@ -122,14 +124,15 @@ def main() -> None:
             convert_to_numpy=True,
             show_progress_bar=False,
         )
-        image_docs = search_knn(
+        raw_image_docs = search_knn(
             session,
             base,
             args.clip_core,
             IMAGE_FIELD,
             clip_vec,
-            candidates,
+            candidates * 2,
         )
+        image_docs = collapse_print_docs(raw_image_docs, agg=args.print_agg)[:candidates]
 
         text_hits = None
         if text_model_obj is not None and text_spec is not None and text_core is not None:

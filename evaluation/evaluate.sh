@@ -14,6 +14,7 @@ MODEL="${MODEL:-minilm}"
 CLIP_CORE="${CLIP_CORE:-cards_clip}"
 FUSION="${FUSION:-rrf}"
 IMAGE_WEIGHT="${IMAGE_WEIGHT:-0.5}"
+PRINT_AGG="${PRINT_AGG:-max}"
 
 case "${SYSTEM}" in
     default|advanced)
@@ -96,6 +97,7 @@ elif [[ "${SYSTEM}" == "clip" ]]; then
         --queries "${QUERIES_DIR}" \
         --uri "${SOLR_URI}" \
         --clip-core "${CLIP_CORE}" \
+        --print-agg "${PRINT_AGG}" \
         --explain-out "${OUTPUT_DIR}/explain.json" \
         > "${OUTPUT_DIR}/results.trec"
 elif [[ "${SYSTEM}" == "multimodal" ]]; then
@@ -107,6 +109,7 @@ elif [[ "${SYSTEM}" == "multimodal" ]]; then
         --text-core "${SOLR_CORE}" \
         --fusion "${FUSION}" \
         --image-weight "${IMAGE_WEIGHT}" \
+        --print-agg "${PRINT_AGG}" \
         --explain-out "${OUTPUT_DIR}/explain.json" \
         > "${OUTPUT_DIR}/results.trec"
 else

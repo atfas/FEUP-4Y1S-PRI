@@ -1,8 +1,9 @@
-.PHONY: all pipeline eda exploratory flatten evaluate post-eval report clean embed semantic-start semantic-query clip-download clip-embed clip-start clip-query
+.PHONY: all pipeline eda exploratory flatten evaluate post-eval report clean embed semantic-start semantic-query clip-download clip-embed clip-preview-crops clip-start clip-query
 export SYSTEM
 export MODEL
 export FUSION
 export IMAGE_WEIGHT
+export PRINT_AGG
 
 # Semantic search model (see semantic/models.py): minilm | gemma1 | gemma2
 MODEL ?= minilm
@@ -15,6 +16,8 @@ CLIP_DATA = data/_solr/databank_clip.json
 CLIP_SCHEMA = data/_solr/clip_schema.json
 CLIP_CORE = cards_clip
 PRINTS ?= first
+PRINT_MODE ?= avg
+PRINT_AGG ?= max
 PREPROCESS ?= full
 
 all: pipeline eda
@@ -113,16 +116,29 @@ clip-download:
 		$(if $(LIMIT),--limit $(LIMIT),)
 
 # Embed cached card images with CLIP -> data/_solr/databank_clip.json + clip_schema.json
-# Optional: QRELS_ONLY=1 LIMIT=100 PRINTS=first|all PREPROCESS=full|pad|art_crop
+# Optional: QRELS_ONLY=1 LIMIT=100 PRINTS=first|all PRINT_MODE=avg|per_print PREPROCESS=full|pad|art_crop_v1|art_crop SAVE_CROPS=data/_crops
 clip-embed:
 	@test -f data/_solr/databank.json || (echo 'Run "make flatten" first.' >&2; exit 1)
 	uv run python -m image_retrieval.embed_images \
 		--prints $(PRINTS) \
+		--print-mode $(PRINT_MODE) \
 		--preprocess $(PREPROCESS) \
 		--schema $(CLIP_SCHEMA) \
 		--output $(CLIP_DATA) \
 		$(if $(QRELS_ONLY),--qrels-only,) \
-		$(if $(LIMIT),--limit $(LIMIT),)
+		$(if $(LIMIT),--limit $(LIMIT),) \
+		$(if $(SAVE_CROPS),--save-crops $(SAVE_CROPS),)
+
+# Fast visual sanity check of art_crop (saves cropped/fullart/landscape samples without loading CLIP)
+clip-preview-crops:
+	@test -f data/_solr/databank.json || (echo 'Run "make flatten" first.' >&2; exit 1)
+	uv run python -m image_retrieval.embed_images \
+		--prints $(PRINTS) \
+		--preprocess art_crop \
+		--save-crops data/_crops_preview \
+		--save-crops-limit $(or $(LIMIT),30) \
+		--preview-only \
+		$(if $(QRELS_ONLY),--qrels-only,)
 
 # Index the CLIP image collection into its own core: cards_clip
 clip-start:
@@ -139,6 +155,7 @@ clip-query:
 	@test -n "$(Q)$(IMG)" || (echo 'Usage: make clip-query Q="..." (or IMG=path/to/img.jpg)' >&2; exit 1)
 	uv run python -m image_retrieval.query_clip \
 		--clip-core $(CLIP_CORE) \
+		--print-agg $(PRINT_AGG) \
 		--top-k $(or $(TOP_K),10) \
 		$(if $(Q),--query "$(Q)",) \
 		$(if $(IMG),--image "$(IMG)",) \
