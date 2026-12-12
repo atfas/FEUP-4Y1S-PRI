@@ -23,8 +23,15 @@ case "${SYSTEM}" in
         OUTPUT_DIR="${EVALUATION_DIR}/output/semantic_${MODEL}"
         SYSTEM_CONFIG=""
         ;;
+    hybrid)
+        # BM25 branch uses the advanced system on the base core; the dense
+        # branch reads the model's vector core.
+        SOLR_CORE="${SOLR_CORE:-cards}"
+        OUTPUT_DIR="${EVALUATION_DIR}/output/hybrid_${MODEL}_${HYBRID_FUSION:-rrf}"
+        SYSTEM_CONFIG="${PROJECT_ROOT}/solr/conf/advanced-system.json"
+        ;;
     *)
-        printf 'Set SYSTEM to default, advanced or semantic.\n' >&2
+        printf 'Set SYSTEM to default, advanced, semantic or hybrid.\n' >&2
         exit 1
         ;;
 esac
@@ -100,6 +107,20 @@ if [[ "${SYSTEM}" == "semantic" ]]; then
         --model "${MODEL}" \
         --strategy "${STRATEGY:-fused}" \
         --query-field "${QUERY_FIELD:-query}" \
+        > "${OUTPUT_DIR}/results.trec"
+elif [[ "${SYSTEM}" == "hybrid" ]]; then
+    uv run python "${EVALUATION_DIR}/scripts/query_hybrid.py" \
+        --queries "${QUERIES_DIR}" \
+        --uri "${SOLR_URI}" \
+        --core "cards_${MODEL}" \
+        --bm25-core "${SOLR_CORE}" \
+        --model "${MODEL}" \
+        --query-field "${QUERY_FIELD:-query}" \
+        --fusion "${HYBRID_FUSION:-rrf}" \
+        --alpha "${HYBRID_ALPHA:-0.5}" \
+        --rrf-k "${HYBRID_RRF_K:-60}" \
+        --candidates "${HYBRID_CANDIDATES:-100}" \
+        --facet-fusion "${FACET_FUSION:-max}" \
         > "${OUTPUT_DIR}/results.trec"
 else
     uv run python "${EVALUATION_DIR}/scripts/query_solr.py" \

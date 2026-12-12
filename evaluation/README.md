@@ -89,6 +89,7 @@ Then run every query and compute metrics:
 make evaluate SYSTEM=default                 # BM25 default system on the cards core
 make evaluate SYSTEM=advanced                # BM25 advanced system on the cards core
 make evaluate SYSTEM=semantic MODEL=minilm   # semantic system on the cards_minilm core
+make evaluate SYSTEM=hybrid MODEL=minilm     # BM25 advanced + dense, fused
 ```
 
 This target builds `trec_eval` the first time (via `build_trec_eval.sh`) and
@@ -100,7 +101,7 @@ then runs `evaluate.sh`, which:
 4. runs `trec_eval` and writes per-query metrics to `output/<system>/metrics.txt`.
    Topics with graded qrels but no retrieved results are included with zero scores.
 
-`SYSTEM` is required and must be `default`, `advanced` or `semantic`:
+`SYSTEM` is required and must be `default`, `advanced`, `semantic` or `hybrid`:
 
 - `default` and `advanced` apply `solr/conf/<system>-system.json` to the `/select`
   handler of the `cards` core and verify it before writing results. The chosen
@@ -115,6 +116,13 @@ then runs `evaluate.sh`, which:
   `fused` (default, one KNN per facet then fusion), `mean` (one KNN on
   `vec_mean`, the mean of the facet vectors) or `solr` (the three KNN clauses
   OR-ed in a single request).
+- `hybrid` applies the advanced system to `cards` and runs the BM25 branch there,
+  plus the dense branch on `cards_<model>`, then fuses the two lists
+  (`query_hybrid.py`) into `output/hybrid_<model>_<fusion>/`. `HYBRID_FUSION`
+  selects `rrf` (default), `weighted` (`HYBRID_ALPHA`, BM25 weight, default 0.5)
+  or `combmnz`; `HYBRID_RRF_K` (60) and `HYBRID_CANDIDATES` (100) tune depth and
+  the RRF constant, and `FACET_FUSION` (default `max`) controls the dense facet
+  fusion inside the dense branch.
 
 All systems share the same `qrels/*.txt`; each output directory gets its own
 `qrels.trec` snapshot and its own `results.trec`, so default, advanced and every

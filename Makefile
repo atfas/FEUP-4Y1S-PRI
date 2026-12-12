@@ -10,11 +10,22 @@ STRATEGY ?= fused
 QUERY_FIELD ?= query
 # Pool retrieved-but-unjudged docs into the qrels of the query being tested.
 SYNC_QRELS ?= 1
+# Hybrid (BM25 + dense) fusion: rrf | weighted | combmnz
+HYBRID_FUSION ?= rrf
+HYBRID_ALPHA ?= 0.5
+HYBRID_RRF_K ?= 60
+HYBRID_CANDIDATES ?= 100
+FACET_FUSION ?= max
 
 export SYSTEM
 export MODEL
 export STRATEGY
 export QUERY_FIELD
+export HYBRID_FUSION
+export HYBRID_ALPHA
+export HYBRID_RRF_K
+export HYBRID_CANDIDATES
+export FACET_FUSION
 
 SEMANTIC_DATA = data/_solr/databank_semantic_$(MODEL).json
 SEMANTIC_SCHEMA = data/_solr/semantic_schema_$(MODEL).json
@@ -53,6 +64,8 @@ evaluate:
 # Where evaluate.sh writes results for the selected system.
 ifeq ($(SYSTEM),semantic)
 EVAL_OUTPUT = evaluation/output/semantic_$(MODEL)
+else ifeq ($(SYSTEM),hybrid)
+EVAL_OUTPUT = evaluation/output/hybrid_$(MODEL)_$(HYBRID_FUSION)
 else
 EVAL_OUTPUT = evaluation/output/$(SYSTEM)
 endif
