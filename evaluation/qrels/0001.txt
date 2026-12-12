@@ -395,3 +395,57 @@ card:mega-turbo-roaring-skies-86 1
 card:puzzle-of-time-breakpoint-109 1
 card:infernape-steam-siege-20 1
 card:regirock-legends-awakened-38 1
+card:ursaring-legendary-treasures-rc16 1
+card:cleffa-skyridge-48 1
+card:diggersby-obsidian-flames-113 0
+card:cursed-duster-paradox-rift-161 0
+card:diggersby-rebel-clash-147 0
+card:dhelmise-surging-sparks-10 1
+card:deduction-kit-surging-sparks-171 0
+card:diggersby-crimson-invasion-88 0
+card:cursed-shovel-rebel-clash-157 0
+card:diggersby-forbidden-light-98 0
+card:dangerous-drill-team-up-138
+card:diggersby-fusion-strike-215 0
+card:galvantula-team-up-48
+card:alolan-grimer-team-up-83
+card:dusclops-burning-shadows-52
+card:trick-shovel-flashfire-98 0
+card:wiglett-scarlet-violet-56 0
+card:purugly-ultra-prism-109 
+card:skaters-park-fusion-strike-242 1
+card:pidgey-flashfire-75 0
+card:paint-roller-ancient-origins-79 0
+card:billowing-smoke-darkness-ablaze-158 0
+card:blaine-s-gamble-gym-heroes-121 0
+card:no-removal-gym-gym-heroes-103 0
+card:fossil-quarry-pitch-black-76 0
+card:u-turn-board-unified-minds-211
+card:research-record-call-of-legends-84 0
+card:skarmory-pitch-black-60 0
+card:startling-megaphone-flashfire-97 0
+card:smeargle-ex-unseen-forces-48 1
+card:dunsparce-darkness-ablaze-137 0
+card:pikipek-lost-thunder-163
+card:legendary-pyroduct-delta-reign-94 0
+card:legacy-energy-twilight-masquerade-167 0
+card:naclstack-paradox-rift-103 0
+card:light-piloswine-neo-destiny-26 0
+card:nitro-r-energy-chaos-rising-86 0
+card:piloswine-skyridge-h22 0
+card:garbodor-v-evolving-skies-100 0
+card:garbodor-chaos-rising-57 0
+card:pikachu-30th-celebration-44 0
+card:jet-energy-paldea-evolved-190 0
+card:team-rocket-s-grimer-destined-rivals-123 0
+card:piloswine-plasma-storm-27 0
+card:moonlit-hill-paldean-fates-81
+card:shuckle-vivid-voltage-85
+card:spirit-mask-evolving-skies-160
+card:wash-w-energy-vivid-voltage-165
+card:naclstack-mega-evolution-83
+card:wimpod-paradox-rift-48
+card:spiritomb-pitch-black-35
+card:garbodor-vivid-voltage-111
+card:piloswine-breakthrough-81
+card:team-rocket-s-energy-destined-rivals-182

@@ -77,6 +77,21 @@ SYSTEMS: list[System] = [
         PROJECT_ROOT / "evaluation/output/semantic_minilm",
     ),
     System(
+        "semantic_gemma2_fused",
+        {"SYSTEM": "semantic", "MODEL": "gemma2", "STRATEGY": "fused"},
+        PROJECT_ROOT / "evaluation/output/semantic_gemma2",
+    ),
+    System(
+        "semantic_gemma2_mean",
+        {"SYSTEM": "semantic", "MODEL": "gemma2", "STRATEGY": "mean"},
+        PROJECT_ROOT / "evaluation/output/semantic_gemma2",
+    ),
+    System(
+        "semantic_gemma2_solr",
+        {"SYSTEM": "semantic", "MODEL": "gemma2", "STRATEGY": "solr"},
+        PROJECT_ROOT / "evaluation/output/semantic_gemma2",
+    ),
+    System(
         "hybrid_minilm_rrf",
         {"SYSTEM": "hybrid", "MODEL": "minilm", "HYBRID_FUSION": "rrf"},
         PROJECT_ROOT / "evaluation/output/hybrid_minilm_rrf",
