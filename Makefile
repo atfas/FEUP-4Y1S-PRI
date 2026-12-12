@@ -1,7 +1,9 @@
-.PHONY: all pipeline eda exploratory flatten evaluate post-eval report clean embed semantic-start semantic-query graphs
+.PHONY: all pipeline eda exploratory flatten evaluate post-eval report clean embed start semantic-start semantic-query graphs
 
 # Semantic search model (see semantic/models.py): minilm | gemma1 | gemma2
 MODEL ?= minilm
+# Models brought up by `make start`
+MODELS ?= minilm gemma2
 # Query strategy: fused (3 KNN + fusion) | mean (vec_mean) | solr (3 KNN OR-ed)
 STRATEGY ?= fused
 # JSON field embedded as the query text: query | information_need | ...
@@ -85,9 +87,28 @@ embed:
 		--schema $(SEMANTIC_SCHEMA) \
 		< data/_solr/databank.json > $(SEMANTIC_DATA)
 
+# Start the base Solr core, then index every semantic model core.
+# MODELS overrides the list, e.g. make start MODELS="minilm gemma2".
+start:
+	./solr/conf/solrStart.sh
+	@failed=""; for model in $(MODELS); do \
+		echo "==> semantic-start MODEL=$$model"; \
+		$(MAKE) semantic-start MODEL=$$model || failed="$$failed $$model"; \
+	done; \
+	if [ -n "$$failed" ]; then \
+		echo "Failed to start:$$failed" >&2; \
+		exit 1; \
+	fi
+
+# Rebuild the embeddings before indexing. Set REEMBED=0 to reuse the current file.
+REEMBED ?= 1
+
 # Index the semantic collection into its own core: cards_$(MODEL)
 semantic-start:
-	@test -f $(SEMANTIC_DATA) || (echo 'Run "make embed MODEL=$(MODEL)" first.' >&2; exit 1)
+	@if [ "$(REEMBED)" = "1" ]; then \
+		$(MAKE) embed; \
+	fi
+	@test -f $(SEMANTIC_DATA) || (echo 'Run "make embed MODEL=$(MODEL)" first (or drop REEMBED=0).' >&2; exit 1)
 	SOLR_CORE=$(SEMANTIC_CORE) \
 	DATA_FILE=$(CURDIR)/$(SEMANTIC_DATA) \
 	EXTRA_SCHEMA_FILE=$(CURDIR)/$(SEMANTIC_SCHEMA) \
