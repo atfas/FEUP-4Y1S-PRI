@@ -367,81 +367,91 @@ card:jirachi-vivid-voltage-119 1
 card:aarune-delta-reign-89 1
 card:sylveon-v-evolving-skies-74 1
 card:raichu-paldea-evolved-64 1
-card:town-store-obsidian-flames-196
-card:energy-search-pro-surging-sparks-176
-card:giant-hearth-unified-minds-197
-card:treasure-tracker-prismatic-evolutions-131
-card:reset-stamp-unified-minds-206
-card:mew-ex-151-151
-card:adventurer-s-discovery-fusion-strike-224
-card:paint-roller-ancient-origins-79
-card:traveling-salesman-aquapolis-137
-card:computer-search-base-set-71
-card:dowsing-machine-plasma-storm-128
-card:mystery-zone-skyridge-137
-card:mysterious-treasure-forbidden-light-113
-card:fog-crystal-chilling-reign-140
-card:fletchling-generations-rc25
-card:pokemon-personality-test-neo-destiny-102
-card:sightseer-lost-thunder-189
-card:mightyena-ex-deoxys-12
-card:misty-s-wish-gym-challenge-108
-card:desert-shaman-skyridge-123
-card:fezandipiti-ex-shrouded-fable-38
-card:trainers-mail-roaring-skies-92
-card:cleffa-obsidian-flames-80
-card:mawile-ex-power-keepers-17
-card:looker-s-investigation-platinum-109
-card:togekiss-vmax-vivid-voltage-141
-card:forest-guardian-aquapolis-123
-card:ninetales-heartgold-soulsilver-7
-card:special-red-card-chaos-rising-82
-card:greedent-ex-obsidian-flames-179
-card:rotom-dex-poke-finder-mode-burning-shadows-122
-card:lanette-s-net-search-ex-sandstorm-87
-card:unown-f-neo-discovery-48
-card:sentret-secret-wonders-104
-card:draw-energy-cosmic-eclipse-209
-card:mystery-plate-skyridge-134
-card:energy-search-fossil-59
-card:electromagnetic-radar-unbroken-bonds-169
-card:rose-tower-darkness-ablaze-169
-card:letter-of-encouragement-obsidian-flames-189
-card:judge-unleashed-78
-card:tag-call-cosmic-eclipse-206
-card:looker-whistle-ultra-prism-127
-card:charizard-braixen-gx-cosmic-eclipse-22
-card:ruin-wall-neo-discovery-74
-card:litwick-unified-minds-27
-card:nidoran-female-delta-reign-55
-card:bill-s-analysis-team-up-133
-card:audino-obsidian-flames-173
-card:hassel-twilight-masquerade-151
-card:stantler-secret-wonders-113
-card:good-manners-gym-heroes-111
-card:togedemaru-phantasmal-flames-73
-card:artazon-paldea-evolved-171
-card:brock-s-training-method-gym-heroes-106
-card:cynthia-s-ambition-brilliant-stars-138
-card:baltoy-ancient-origins-32
-card:rowlet-perfect-order-10
-card:magcargo-primal-clash-24
-card:jirachi-generations-rc13
-card:custom-catcher-lost-thunder-171
-card:seer-aquapolis-133
-card:pokestop-pokemon-go-68
-card:entei-ancient-origins-14
-card:gardevoir-lost-thunder-141
-card:bill-s-transfer-151-156
-card:bill-s-maintenance-expedition-137
-card:dedenne-forbidden-light-88
-card:mesagoza-scarlet-violet-178
-card:mystery-garden-mega-evolution-122
-card:snom-fusion-strike-84
-card:blaine-s-quiz-2-gym-challenge-111
-card:lure-module-pokemon-go-67
-card:lucky-helmet-ancient-origins-77
-card:tool-box-lost-origin-168
-card:nidoqueen-team-up-56
-card:evosoda-xy-116
-card:powerglass-shrouded-fable-63
+card:town-store-obsidian-flames-196 1
+card:energy-search-pro-surging-sparks-176 1
+card:giant-hearth-unified-minds-197 1
+card:treasure-tracker-prismatic-evolutions-131 1
+card:reset-stamp-unified-minds-206 1
+card:mew-ex-151-151 1
+card:adventurer-s-discovery-fusion-strike-224 1
+card:paint-roller-ancient-origins-79 1
+card:traveling-salesman-aquapolis-137 1
+card:computer-search-base-set-71 1
+card:dowsing-machine-plasma-storm-128 0
+card:mystery-zone-skyridge-137 1
+card:mysterious-treasure-forbidden-light-113 1
+card:fog-crystal-chilling-reign-140 1
+card:fletchling-generations-rc25 1
+card:pokemon-personality-test-neo-destiny-102 1
+card:sightseer-lost-thunder-189 1
+card:mightyena-ex-deoxys-12 1
+card:misty-s-wish-gym-challenge-108 0
+card:desert-shaman-skyridge-123 1
+card:fezandipiti-ex-shrouded-fable-38 1
+card:trainers-mail-roaring-skies-92 1
+card:cleffa-obsidian-flames-80 1
+card:mawile-ex-power-keepers-17 1
+card:looker-s-investigation-platinum-109 1
+card:togekiss-vmax-vivid-voltage-141 1
+card:forest-guardian-aquapolis-123 1
+card:ninetales-heartgold-soulsilver-7 1
+card:special-red-card-chaos-rising-82 1
+card:greedent-ex-obsidian-flames-179 1
+card:rotom-dex-poke-finder-mode-burning-shadows-122 1
+card:lanette-s-net-search-ex-sandstorm-87 1
+card:unown-f-neo-discovery-48 1
+card:sentret-secret-wonders-104 1
+card:draw-energy-cosmic-eclipse-209 1
+card:mystery-plate-skyridge-134 1
+card:energy-search-fossil-59 1
+card:electromagnetic-radar-unbroken-bonds-169 1
+card:rose-tower-darkness-ablaze-169 1
+card:letter-of-encouragement-obsidian-flames-189 1
+card:judge-unleashed-78 1
+card:tag-call-cosmic-eclipse-206 1
+card:looker-whistle-ultra-prism-127 1
+card:charizard-braixen-gx-cosmic-eclipse-22 1
+card:ruin-wall-neo-discovery-74 1
+card:litwick-unified-minds-27 1
+card:nidoran-female-delta-reign-55 1
+card:bill-s-analysis-team-up-133 1
+card:audino-obsidian-flames-173 1
+card:hassel-twilight-masquerade-151 1
+card:stantler-secret-wonders-113 1
+card:good-manners-gym-heroes-111 1
+card:togedemaru-phantasmal-flames-73 1
+card:artazon-paldea-evolved-171 1
+card:brock-s-training-method-gym-heroes-106 1
+card:cynthia-s-ambition-brilliant-stars-138 1
+card:baltoy-ancient-origins-32 1
+card:rowlet-perfect-order-10 1
+card:magcargo-primal-clash-24 0
+card:jirachi-generations-rc13 1
+card:custom-catcher-lost-thunder-171 1
+card:seer-aquapolis-133 1
+card:pokestop-pokemon-go-68 0
+card:entei-ancient-origins-14 0
+card:gardevoir-lost-thunder-141 1
+card:bill-s-transfer-151-156 1
+card:bill-s-maintenance-expedition-137 1
+card:dedenne-forbidden-light-88 1
+card:mesagoza-scarlet-violet-178 1
+card:mystery-garden-mega-evolution-122 1
+card:snom-fusion-strike-84 1
+card:blaine-s-quiz-2-gym-challenge-111 1
+card:lure-module-pokemon-go-67 1
+card:lucky-helmet-ancient-origins-77 1
+card:tool-box-lost-origin-168 1
+card:nidoqueen-team-up-56 1
+card:evosoda-xy-116 1
+card:powerglass-shrouded-fable-63 0
+card:eevee-sun-moon-101 1
+card:zorua-emerging-powers-66 0
+card:inkay-xy-74 1
+card:zorua-30th-celebration-95 0
+card:zorua-dark-explorers-69 1
+card:porygon-unbroken-bonds-154 1
+card:zorua-ex-starter-set-2026-6 1
+card:gardevoir-ex-ruby-sapphire-7 1
+card:skitty-ex-ruby-sapphire-44 1
+card:ursaring-legendary-treasures-rc16 0
