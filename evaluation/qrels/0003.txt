@@ -401,99 +401,108 @@ card:floatzel-great-encounters-37 1
 card:floatzel-ultra-prism-36 1
 card:sharpedo-champion-s-path-12 1
 card:floatzel-shining-legends-23 1
-card:traveling-salesman-aquapolis-137
-card:pokemon-collector-heartgold-soulsilver-97
-card:town-store-obsidian-flames-196
-card:forest-guardian-aquapolis-123
-card:treasure-tracker-prismatic-evolutions-131
-card:bill-s-maintenance-expedition-137
-card:bill-base-set-91
-card:eevee-evolving-skies-125
-card:bill-s-transfer-151-156
-card:lana-s-fishing-rod-cosmic-eclipse-195
-card:precious-trolley-surging-sparks-185
-card:bill-s-analysis-team-up-133
-card:fossil-quarry-pitch-black-76
-card:energy-search-pro-surging-sparks-176
-card:antique-sail-fossil-perfect-order-69
-card:mail-from-bill-neo-destiny-105
-card:crabominable-stellar-crown-42
-card:trainers-mail-roaring-skies-92
-card:carbink-ascended-heroes-117
-card:reset-stamp-unified-minds-206
-card:abomasnow-mysterious-treasures-19
-card:bastiodon-mysterious-treasures-21
-card:feraligatr-mysterious-treasures-8
-card:garchomp-mysterious-treasures-9
-card:golbat-mysterious-treasures-50
-card:ho-oh-secret-wonders-10
-card:honchkrow-mysterious-treasures-10
-card:lickilicky-secret-wonders-12
-card:lugia-secret-wonders-14
-card:rampardos-mysterious-treasures-33
-card:salamence-secret-wonders-18
-card:tropius-mysterious-treasures-64
-card:typhlosion-mysterious-treasures-16
-card:unown-m-mysterious-treasures-66
-card:unown-s-secret-wonders-39
-card:unown-t-mysterious-treasures-67
-card:unown-x-secret-wonders-71
-card:unown-z-secret-wonders-72
-card:venusaur-secret-wonders-20
-card:wormadam-secret-wonders-43
-card:tag-call-cosmic-eclipse-206
-card:earthen-vessel-paradox-rift-163
-card:lost-vacuum-lost-origin-162
-card:trekking-shoes-astral-radiance-156
-card:order-pad-ultra-prism-131
-card:horsea-aquapolis-85
-card:horsea-primal-clash-30
-card:horsea-ex-dragon-58
-card:oshawott-boundaries-crossed-39
-card:horsea-aquapolis-84
-card:horsea-151-116
-card:horsea-battle-styles-31
-card:horsea-burning-shadows-29
-card:horsea-dragon-majesty-15
-card:horsea-dragon-majesty-16
-card:horsea-ex-dragon-33
-card:horsea-ex-dragon-frontiers-31
-card:horsea-ex-dragon-frontiers-50
-card:horsea-ex-holon-phantoms-66
-card:horsea-ex-team-rocket-returns-58
-card:horsea-legends-awakened-102
-card:horsea-lost-origin-35
-card:horsea-neo-genesis-62
-card:horsea-paradox-rift-30
-card:horsea-plasma-freeze-18
-card:horsea-shining-fates-20
-card:horsea-shrouded-fable-10
-card:horsea-unleashed-49
-card:misty-s-horsea-gym-challenge-87
-card:misty-s-horsea-gym-heroes-86
-card:huntail-celestial-storm-42
-card:huntail-destined-rivals-55
-card:huntail-ex-hidden-legends-19
-card:huntail-ex-legend-maker-18
-card:huntail-fusion-strike-66
-card:huntail-great-encounters-42
-card:huntail-primal-clash-50
-card:omastar-151-139
-card:sealeo-ex-legend-maker-43
-card:malamar-shrouded-fable-34
-card:oshawott-vivid-voltage-33
-card:seel-perfect-order-18
-card:wailmer-great-encounters-58
-card:sealeo-primal-clash-47
-card:remoraid-chaos-rising-16
-card:team-aqua-s-sealeo-ex-team-magma-vs-team-aqua-16
-card:sealeo-surging-sparks-44
-card:lanturn-paldean-fates-21
-card:wailord-supreme-victors-47
-card:wailmer-pitch-black-15
-card:sealeo-chilling-reign-38
-card:misty-s-lapras-destined-rivals-50
-card:team-aqua-s-sealeo-double-crisis-4
-card:seadra-shrouded-fable-11
-card:remoraid-unleashed-59
-card:remoraid-aquapolis-105
+card:traveling-salesman-aquapolis-137 0
+card:pokemon-collector-heartgold-soulsilver-97 0
+card:town-store-obsidian-flames-196 0
+card:forest-guardian-aquapolis-123 0
+card:treasure-tracker-prismatic-evolutions-131 0
+card:bill-s-maintenance-expedition-137 0
+card:bill-base-set-91 0
+card:eevee-evolving-skies-125 0
+card:bill-s-transfer-151-156 0
+card:lana-s-fishing-rod-cosmic-eclipse-195 1
+card:precious-trolley-surging-sparks-185 0
+card:bill-s-analysis-team-up-133 0
+card:fossil-quarry-pitch-black-76 0
+card:energy-search-pro-surging-sparks-176 0
+card:antique-sail-fossil-perfect-order-69 1
+card:mail-from-bill-neo-destiny-105 0
+card:crabominable-stellar-crown-42 1
+card:trainers-mail-roaring-skies-92 0
+card:carbink-ascended-heroes-117 0
+card:reset-stamp-unified-minds-206 0
+card:abomasnow-mysterious-treasures-19 0
+card:bastiodon-mysterious-treasures-21 0
+card:feraligatr-mysterious-treasures-8 1
+card:garchomp-mysterious-treasures-9 0
+card:golbat-mysterious-treasures-50 0
+card:ho-oh-secret-wonders-10 0
+card:honchkrow-mysterious-treasures-10 0
+card:lickilicky-secret-wonders-12 0
+card:lugia-secret-wonders-14 0
+card:rampardos-mysterious-treasures-33 0
+card:salamence-secret-wonders-18 0
+card:tropius-mysterious-treasures-64 0
+card:typhlosion-mysterious-treasures-16 0
+card:unown-m-mysterious-treasures-66 0
+card:unown-s-secret-wonders-39 0
+card:unown-t-mysterious-treasures-67 0
+card:unown-x-secret-wonders-71 0
+card:unown-z-secret-wonders-72 0
+card:venusaur-secret-wonders-20 0
+card:wormadam-secret-wonders-43 1
+card:tag-call-cosmic-eclipse-206 0
+card:earthen-vessel-paradox-rift-163 0
+card:lost-vacuum-lost-origin-162 0
+card:trekking-shoes-astral-radiance-156 0
+card:order-pad-ultra-prism-131 0
+card:horsea-aquapolis-85 1
+card:horsea-primal-clash-30 1
+card:horsea-ex-dragon-58 1
+card:oshawott-boundaries-crossed-39 1
+card:horsea-aquapolis-84 1
+card:horsea-151-116 1
+card:horsea-battle-styles-31 1
+card:horsea-burning-shadows-29 1
+card:horsea-dragon-majesty-151 
+card:horsea-dragon-majesty-16 1
+card:horsea-ex-dragon-33 1
+card:horsea-ex-dragon-frontiers-31 1
+card:horsea-ex-dragon-frontiers-50 1
+card:horsea-ex-holon-phantoms-66 1
+card:horsea-ex-team-rocket-returns-58 1
+card:horsea-legends-awakened-102 1
+card:horsea-lost-origin-35 1
+card:horsea-neo-genesis-62 1
+card:horsea-paradox-rift-30 1
+card:horsea-plasma-freeze-18 1
+card:horsea-shining-fates-20 1
+card:horsea-shrouded-fable-10 1
+card:horsea-unleashed-49 1
+card:misty-s-horsea-gym-challenge-87 1
+card:misty-s-horsea-gym-heroes-86 1
+card:huntail-celestial-storm-42 1
+card:huntail-destined-rivals-55 1
+card:huntail-ex-hidden-legends-19 1
+card:huntail-ex-legend-maker-18 1
+card:huntail-fusion-strike-66 1
+card:huntail-great-encounters-42 1
+card:huntail-primal-clash-50 1
+card:omastar-151-139 1
+card:sealeo-ex-legend-maker-43 1
+card:malamar-shrouded-fable-34 1
+card:oshawott-vivid-voltage-33 1
+card:seel-perfect-order-18 1
+card:wailmer-great-encounters-58 1
+card:sealeo-primal-clash-47 1
+card:remoraid-chaos-rising-16 1
+card:team-aqua-s-sealeo-ex-team-magma-vs-team-aqua-16 1
+card:sealeo-surging-sparks-44 1
+card:lanturn-paldean-fates-21 1
+card:wailord-supreme-victors-47 1
+card:wailmer-pitch-black-15 1
+card:sealeo-chilling-reign-38 1
+card:misty-s-lapras-destined-rivals-50 1
+card:team-aqua-s-sealeo-double-crisis-4 1
+card:seadra-shrouded-fable-11 1
+card:remoraid-unleashed-59 1
+card:remoraid-aquapolis-105 1
+card:kyogre-ex-primal-clash-54 1
+card:kyogre-ex-delta-species-112 1
+card:kyogre-shining-fates-21 1
+card:primal-kyogre-ex-ancient-origins-96 1
+card:dragonite-v-pokemon-go-49 1
+card:kyogre-crown-zenith-36 1
+card:kyogre-celestial-storm-46 1
+card:kyogre-ex-dark-explorers-26 1
+card:kyogre-call-of-legends-12 1

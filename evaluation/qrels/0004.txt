@@ -30,7 +30,7 @@ card:clefable-vivid-voltage-64 0
 card:cornerstone-mask-ogerpon-destined-rivals-111 1
 card:corsola-heartgold-soulsilver-37 0
 card:corsola-neo-discovery-37 0
-card:cramorant-crown-zenith-053 
+card:cramorant-crown-zenith-053 0
 card:crocalor-paradox-rift-24 0
 card:crossceiver-fusion-strike-231 0
 card:cyndaquil-ex-unseen-forces-54 0
@@ -455,82 +455,82 @@ card:zorua-ex-starter-set-2026-6 1
 card:gardevoir-ex-ruby-sapphire-7 1
 card:skitty-ex-ruby-sapphire-44 1
 card:ursaring-legendary-treasures-rc16 0
-card:mirage-gate-lost-origin-163
-card:familiar-bell-darkness-ablaze-161
-card:switching-cups-evolving-skies-162
-card:pokemon-contest-hall-rising-rivals-93
-card:team-galactic-s-invention-g-109-sp-radar-rising-rivals-96
-card:energy-swatter-perfect-order-73
-card:paldean-student-paldean-fates-85
-card:firebreather-phantasmal-flames-89
-card:fiery-torch-flashfire-89
-card:wicke-burning-shadows-127
-card:night-teleporter-supreme-victors-138
-card:lost-vacuum-lost-origin-162
-card:underground-expedition-skyridge-140
-card:brock-s-scouting-journey-together-146
-card:oracle-skyridge-138
-card:pokemon-research-lab-unified-minds-205
-card:energy-loto-guardians-rising-122
-card:unfair-stamp-twilight-masquerade-165
-card:peeking-red-card-crimson-invasion-97
-card:patrol-cap-obsidian-flames-191
-card:cassiopeia-shrouded-fable-56
-card:xatu-roaring-skies-29
-card:smeargle-silver-tempest-137
-card:manaphy-shining-fates-24
-card:excadrill-cosmic-eclipse-115
-card:koffing-chilling-reign-94
-card:bebe-s-search-mysterious-treasures-109
-card:deduction-kit-surging-sparks-171
-card:judge-whistle-team-up-146
-card:meddling-memo-surging-sparks-181
-card:call-bell-surging-sparks-165
-card:trekking-shoes-astral-radiance-156
-card:feebas-paradox-rift-35
-card:research-record-call-of-legends-84
-card:maintenance-base-set-83
-card:team-rocket-s-ariana-destined-rivals-171
-card:toucannon-pitch-black-68
-card:island-hermit-ex-dragon-frontiers-76
-card:surfer-surging-sparks-187
-card:mail-from-bill-neo-destiny-105
-card:trick-shovel-flashfire-98
-card:caitlin-plasma-blast-78
-card:explorer-s-guidance-temporal-forces-147
-card:kabu-darkness-ablaze-163
-card:fossil-quarry-pitch-black-76
-card:boxed-order-temporal-forces-143
-card:emcee-s-chatter-unleashed-73
-card:n-s-zoroark-ex-journey-together-98
-card:gardenia-s-vigor-astral-radiance-143
-card:kirlia-chilling-reign-60
-card:wishiwashi-darkness-ablaze-50
-card:unown-h-neo-destiny-28
-card:seaking-prismatic-evolutions-21
-card:lost-blender-lost-thunder-181
-card:holon-scientist-ex-delta-species-97
-card:lt-surge-s-bargain-mega-evolution-120
-card:hand-trimmer-temporal-forces-150
-card:seeker-triumphant-88
-card:salvatore-temporal-forces-160
-card:team-rocket-s-archer-destined-rivals-170
-card:call-energy-majestic-dawn-92
-card:kofu-stellar-crown-138
-card:naveen-perfect-order-79
-card:sordward-shielbert-battle-styles-135
-card:capturing-aroma-silver-tempest-153
-card:decidueye-shrouded-fable-5
-card:ancient-ruins-skyridge-119
-card:capacious-bucket-rebel-clash-156
-card:adversity-policy-chaos-rising-74
-card:awakening-drum-temporal-forces-141
-card:earthen-vessel-paradox-rift-163
-card:techno-radar-paradox-rift-180
-card:puzzle-of-time-breakpoint-109
-card:primordial-altar-silver-tempest-161
-card:schoolboy-fusion-strike-238
-card:sidney-fusion-strike-241
-card:misty-s-favor-unified-minds-202
-card:decidueye-ex-obsidian-flames-15
-card:hole-digging-shovel-perfect-order-74
+card:mirage-gate-lost-origin-163 1
+card:familiar-bell-darkness-ablaze-161 1
+card:switching-cups-evolving-skies-162 1
+card:pokemon-contest-hall-rising-rivals-93 1
+card:team-galactic-s-invention-g-109-sp-radar-rising-rivals-96 1
+card:energy-swatter-perfect-order-73 0
+card:paldean-student-paldean-fates-85 1
+card:firebreather-phantasmal-flames-89 1
+card:fiery-torch-flashfire-89 1
+card:wicke-burning-shadows-127 1
+card:night-teleporter-supreme-victors-138 1
+card:lost-vacuum-lost-origin-162 0
+card:underground-expedition-skyridge-140 0
+card:brock-s-scouting-journey-together-146 1
+card:oracle-skyridge-138 1
+card:pokemon-research-lab-unified-minds-205 1
+card:energy-loto-guardians-rising-122  1
+card:unfair-stamp-twilight-masquerade-165 1
+card:peeking-red-card-crimson-invasion-97 1
+card:patrol-cap-obsidian-flames-191 0
+card:cassiopeia-shrouded-fable-56 1
+card:xatu-roaring-skies-29 1
+card:smeargle-silver-tempest-137 1
+card:manaphy-shining-fates-24 1
+card:excadrill-cosmic-eclipse-115 1
+card:koffing-chilling-reign-94 0
+card:bebe-s-search-mysterious-treasures-109 1
+card:deduction-kit-surging-sparks-171 1
+card:judge-whistle-team-up-146 1
+card:meddling-memo-surging-sparks-181 1
+card:call-bell-surging-sparks-165 1
+card:trekking-shoes-astral-radiance-156 1
+card:feebas-paradox-rift-35 1
+card:research-record-call-of-legends-84 1
+card:maintenance-base-set-83 1
+card:team-rocket-s-ariana-destined-rivals-171 1
+card:toucannon-pitch-black-68 1
+card:island-hermit-ex-dragon-frontiers-76 1
+card:surfer-surging-sparks-187 0
+card:mail-from-bill-neo-destiny-105 1
+card:trick-shovel-flashfire-98 1
+card:caitlin-plasma-blast-78 1
+card:explorer-s-guidance-temporal-forces-147 1
+card:kabu-darkness-ablaze-163 1
+card:fossil-quarry-pitch-black-76 1
+card:boxed-order-temporal-forces-143 1
+card:emcee-s-chatter-unleashed-73 1
+card:n-s-zoroark-ex-journey-together-98 1
+card:gardenia-s-vigor-astral-radiance-143 1
+card:kirlia-chilling-reign-60 1
+card:wishiwashi-darkness-ablaze-50 1
+card:unown-h-neo-destiny-28 1
+card:seaking-prismatic-evolutions-21 0
+card:lost-blender-lost-thunder-181 1
+card:holon-scientist-ex-delta-species-97 1
+card:lt-surge-s-bargain-mega-evolution-120 1
+card:hand-trimmer-temporal-forces-150 0
+card:seeker-triumphant-88 0
+card:salvatore-temporal-forces-160 1
+card:team-rocket-s-archer-destined-rivals-170 1
+card:call-energy-majestic-dawn-92 1
+card:kofu-stellar-crown-138 1
+card:naveen-perfect-order-79 1
+card:sordward-shielbert-battle-styles-135 1
+card:capturing-aroma-silver-tempest-153 1
+card:decidueye-shrouded-fable-5 1
+card:ancient-ruins-skyridge-119 1
+card:capacious-bucket-rebel-clash-156 1
+card:adversity-policy-chaos-rising-74 1
+card:awakening-drum-temporal-forces-141 1
+card:earthen-vessel-paradox-rift-163 1
+card:techno-radar-paradox-rift-180 1
+card:puzzle-of-time-breakpoint-109 1
+card:primordial-altar-silver-tempest-161 1
+card:schoolboy-fusion-strike-238 1
+card:sidney-fusion-strike-241 0
+card:misty-s-favor-unified-minds-202 1
+card:decidueye-ex-obsidian-flames-15 0
+card:hole-digging-shovel-perfect-order-74 0
