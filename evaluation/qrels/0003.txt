@@ -530,3 +530,4 @@ card:sizzlipede-surging-sparks-27 0
 card:slugma-fusion-strike-34 0
 card:vulpix-fusion-strike-28 0
 card:vulpix-twilight-masquerade-26 0
+card:manaphy-ex-breakpoint-32 1

@@ -135,8 +135,9 @@ system's generated files, but leaves the others untouched.
 
 ### Addons
 
-`ADDON` applies a query transformation on top of the running system. It is only
-allowed for `advanced` and `hybrid` (the others exit with an error):
+`ADDON` applies a query transformation on top of the running system. It is
+allowed for `advanced` and `hybrid`, and `hyde` also for `semantic` (the others
+exit with an error):
 
 | `ADDON` | effect |
 |---|---|
@@ -145,14 +146,16 @@ allowed for `advanced` and `hybrid` (the others exit with an error):
 | `qe_in` | the full-description expanded query (`query_expansion/IN-expansion`) |
 | `qe_syn` | the synonym-expanded query (`query_expansion/synonym-based`) |
 | `qe_llm` | the LLM-rewritten query (`query_expansion/LLM-rewrite`) |
-| `hyde` | HyDE: hypothetical-document vectors on the dense side, generated text appended on the BM25 side (`HYDE_MODE=single|mean|mean_q`) |
+| `hyde` | HyDE: hypothetical-document vectors replace the query vector on the dense side (`HYDE_MODE=single|mean|mean_q`). `HYDE_BM25=append` also appends the generated text to the BM25 query: default on `advanced` (it has no dense side), off on `semantic` and `hybrid` (output `hybrid_minilm_rrf_hyde_append/` when on) |
 
 Addon runs get their own output directory (`advanced_qe_in/`,
 `hybrid_minilm_rrf_hyde/`, ...):
 
 ```bash
 make evaluate SYSTEM=advanced ADDON=qe_in
-make evaluate SYSTEM=hybrid ADDON=hyde HYDE_MODE=mean_q
+make evaluate SYSTEM=hybrid ADDON=hyde HYDE_MODE=mean_q    # HyDE on the dense side only
+make evaluate SYSTEM=hybrid ADDON=hyde HYDE_BM25=append     # also append the text to BM25
+make evaluate SYSTEM=semantic ADDON=hyde
 make evaluate SYSTEM=advanced ADDON=hyde MM=2          # relax minimum-should-match
 make post-eval SYSTEM=hybrid ADDON=info_need QUERY="0001 0002"
 ```
