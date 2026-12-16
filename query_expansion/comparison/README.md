@@ -30,16 +30,17 @@ formulations, which can also change query parsing.
 
 ## Common judgments and evaluation
 
-[`qrels.trec`](qrels.trec) is the union of the graded judgments from the LLM
-and full-description experiments, keyed by topic and card. Those experiments
-were seeded with the synonym experiment's judgments. Their review copies were
-subsequently reconciled with [`evaluation/qrels/`](../../evaluation/qrels/):
-shared graded judgments take precedence, including when a previous experiment
-judgment differs, and missing shared grades are included. Experiment-only
-judgments remain. The older synonym qrels are historical and are not merged
-again because some of their grades have since changed in the shared qrels.
-Conflicting grades between the reconciled review copies abort the merge. Every
-retrieved card was judged.
+[`qrels.trec`](qrels.trec) contains the unified graded judgments for IN1–IN5,
+keyed by topic and card. It combines the existing
+[`evaluation/qrels/`](../../evaluation/qrels/) judgments with the LLM rewrite,
+full-description and reviewed synonym judgments. The 266 previously missing
+query-expansion judgments have been added to `evaluation/qrels`; when an older
+synonym judgment disagreed with an existing evaluation judgment, the
+evaluation grade was retained. The builder also checks for conflicts between
+the other query-expansion review sources and stops if it finds any. The
+comparison snapshot is rebuilt from these sources, and every retrieved card
+in the evaluated runs has a judgment. The unified qrels contain 2,918
+topic-card judgments across IN1–IN5; the IN2/IN4/IN5 subset contains 1,876.
 There are 502 distinct topic-card pairs in the combined five-topic runs of the
 first three formulations, and 567 after including the synonym runs. Ungraded
 placeholders outside the runs are excluded.
@@ -53,36 +54,17 @@ user decisions on artwork cases. The shared grade for Seel superseded an
 earlier user assessment in the LLM review copy. As requested, the existing
 judgments are treated as reviewed for this comparison. The same AI assistant
 generated the rewrites and many assessments, which remains a limitation of
-the study. The source qrels and runs are not modified by the merge.
+the study. The qrels builder updates `evaluation/qrels` only when explicitly
+passed `--merge-into-evaluation`; the saved retrieval runs are not modified.
 
-After reconciling the two review copies with the current shared judgments,
-rebuild the common snapshot and metric files from the repository root:
+To merge any missing query-expansion judgments into `evaluation/qrels` and
+rebuild the common qrels snapshots from the repository root:
 
 ```bash
 set -euo pipefail
-mkdir -p query_expansion/comparison
-cmp query_expansion/LLM-rewrite/output/original.trec \
-  query_expansion/IN-expansion/output/original.trec
-diff -u \
-  <(awk '$1 == 2 || $1 == 4 || $1 == 5 {print $1, $2, $3, $4, $5}' query_expansion/synonym-based/comparison/advanced.trec) \
-  <(awk '$1 == 2 || $1 == 4 || $1 == 5 {print $1, $2, $3, $4, $5}' query_expansion/LLM-rewrite/output/original.trec)
-
-{
-  UV_NO_SYNC=1 uv run python evaluation/scripts/qrels2trec.py \
-    --qrels query_expansion/LLM-rewrite/output/review-qrels
-  UV_NO_SYNC=1 uv run python evaluation/scripts/qrels2trec.py \
-    --qrels query_expansion/IN-expansion/output/review-qrels
-} | sort -k1,1n -k3,3 | awk '
-  BEGIN { OFS=" " }
-  {
-    key=$1 SUBSEP $3
-    if (key in grades && grades[key] != $4) {
-      printf "Conflicting judgments for topic %s, document %s: %s vs %s\n", $1, $3, grades[key], $4 > "/dev/stderr"
-      exit 1
-    }
-    if (!(key in grades)) { print; grades[key]=$4 }
-  }
-' > query_expansion/comparison/qrels.trec
+uv run --no-sync python query_expansion/comparison/build_qrels.py \
+  --merge-into-evaluation
+uv run --no-sync python query_expansion/comparison/build_qrels.py
 
 for variant in original expanded full-description; do
   case "$variant" in
@@ -103,10 +85,6 @@ for variant in original expanded full-description; do
     > "query_expansion/comparison/$variant-metrics.txt"
 done
 
-awk '$1 == 2 || $1 == 4 || $1 == 5' \
-  query_expansion/comparison/qrels.trec \
-  > query_expansion/comparison/qrels-synonym-topics.trec
-
 for variant in original synonym expanded full-description; do
   case "$variant" in
     original) run=query_expansion/LLM-rewrite/output/original.trec ;;
@@ -126,9 +104,12 @@ for variant in original synonym expanded full-description; do
     query_expansion/comparison/qrels-synonym-topics.trec "$run" \
     > "query_expansion/comparison/$variant-three-topic-metrics.txt"
 done
+
+uv run --no-sync python query_expansion/comparison/plot_precision_recall.py
 ```
 
-These commands overwrite the common snapshot and metric files. `-c` includes
+These commands append only missing judgments to the evaluation qrels and
+overwrite the common snapshots, metric files and plots. `-c` includes
 topics with judged qrels but no results. P@10 divides by ten even if fewer
 than ten cards are returned. AP is average precision for one topic, and its
 denominator is the number of known judged relevant cards for that topic.
@@ -225,12 +206,12 @@ table.
 
 | Need | Original | Expanded | Full description |
 |---|---:|---:|---:|
-| IN1 | 0.2439 | 0.1911 | 0.0000 |
-| IN2 | 0.1235 | 0.0940 | 0.1064 |
-| IN3 | 0.2146 | 0.1546 | 0.0000 |
-| IN4 | 0.1484 | 0.1484 | 0.0921 |
-| IN5 | 0.0364 | 0.0034 | 0.0000 |
-| MAP | 0.1534 | 0.1183 | 0.0397 |
+| IN1 | 0.2273 | 0.1781 | 0.0000 |
+| IN2 | 0.1214 | 0.0924 | 0.1046 |
+| IN3 | 0.2066 | 0.1489 | 0.0000 |
+| IN4 | 0.1445 | 0.1445 | 0.0897 |
+| IN5 | 0.0328 | 0.0031 | 0.0000 |
+| MAP | 0.1465 | 0.1134 | 0.0389 |
 
 ## Four-method results on IN2, IN4 and IN5
 
@@ -260,10 +241,10 @@ tables. The complete metric outputs are saved alongside this report.
 
 | Need | Original | Synonym | LLM-expanded | Full description |
 |---|---:|---:|---:|---:|
-| IN2 | 0.1235 | 0.1027 | 0.0940 | 0.1064 |
-| IN4 | 0.1484 | 0.1484 | 0.1484 | 0.0921 |
-| IN5 | 0.0364 | 0.1370 | 0.0034 | 0.0000 |
-| Three-topic MAP | 0.1028 | 0.1293 | 0.0819 | 0.0662 |
+| IN2 | 0.1214 | 0.1009 | 0.0924 | 0.1046 |
+| IN4 | 0.1445 | 0.1445 | 0.1445 | 0.0897 |
+| IN5 | 0.0328 | 0.1231 | 0.0031 | 0.0000 |
+| Three-topic MAP | 0.0995 | 0.1229 | 0.0800 | 0.0648 |
 
 For IN2, the synonym rewrite reduces P@10 from 1.0 to 0.8 and retrieves
 47 relevant cards in its top 50, versus 50 for the original. For IN4, both

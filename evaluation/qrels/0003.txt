@@ -520,3 +520,13 @@ card:finizen-twilight-masquerade-59 1
 card:octillery-mysterious-treasures-57 1
 card:sealeo-rising-rivals-77 1
 card:misty-s-poliwrath-gym-heroes-31 0
+card:growlithe-destined-rivals-27 0
+card:growlithe-unbroken-bonds-21 0
+card:litten-shining-legends-15 0
+card:rare-candy-ex-sandstorm-88 0
+card:salandit-ultra-prism-25 0
+card:salandit-unified-minds-33 0
+card:sizzlipede-surging-sparks-27 0
+card:slugma-fusion-strike-34 0
+card:vulpix-fusion-strike-28 0
+card:vulpix-twilight-masquerade-26 0
