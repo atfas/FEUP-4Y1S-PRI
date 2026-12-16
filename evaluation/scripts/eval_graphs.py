@@ -28,6 +28,7 @@ Examples::
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import subprocess
 import sys
@@ -55,73 +56,47 @@ class System:
     output: Path
 
 
-# Add systems here. Semantic models share the output directory of their model
-# because evaluate.sh keys it on SYSTEM and MODEL only, so each run is captured
-# as a snapshot before the next strategy overwrites it.
-SYSTEMS: list[System] = [
-    System("default", {"SYSTEM": "default"}, PROJECT_ROOT / "evaluation/output/default"),
-    System("advanced", {"SYSTEM": "advanced"}, PROJECT_ROOT / "evaluation/output/advanced"),
-    System(
-        "semantic_minilm_fused",
-        {"SYSTEM": "semantic", "MODEL": "minilm", "STRATEGY": "fused"},
-        PROJECT_ROOT / "evaluation/output/semantic_minilm",
-    ),
-    System(
-        "semantic_minilm_mean",
-        {"SYSTEM": "semantic", "MODEL": "minilm", "STRATEGY": "mean"},
-        PROJECT_ROOT / "evaluation/output/semantic_minilm",
-    ),
-    System(
-        "semantic_minilm_solr",
-        {"SYSTEM": "semantic", "MODEL": "minilm", "STRATEGY": "solr"},
-        PROJECT_ROOT / "evaluation/output/semantic_minilm",
-    ),
-    System(
-        "semantic_gemma2_fused",
-        {"SYSTEM": "semantic", "MODEL": "gemma2", "STRATEGY": "fused"},
-        PROJECT_ROOT / "evaluation/output/semantic_gemma2",
-    ),
-    System(
-        "semantic_gemma2_mean",
-        {"SYSTEM": "semantic", "MODEL": "gemma2", "STRATEGY": "mean"},
-        PROJECT_ROOT / "evaluation/output/semantic_gemma2",
-    ),
-    System(
-        "semantic_gemma2_solr",
-        {"SYSTEM": "semantic", "MODEL": "gemma2", "STRATEGY": "solr"},
-        PROJECT_ROOT / "evaluation/output/semantic_gemma2",
-    ),
-    System(
-        "hybrid_minilm_rrf",
-        {"SYSTEM": "hybrid", "MODEL": "minilm", "HYBRID_FUSION": "rrf"},
-        PROJECT_ROOT / "evaluation/output/hybrid_minilm_rrf",
-    ),
-    System(
-        "hybrid_minilm_weighted",
-        {"SYSTEM": "hybrid", "MODEL": "minilm", "HYBRID_FUSION": "weighted", "HYBRID_ALPHA": "0.5"},
-        PROJECT_ROOT / "evaluation/output/hybrid_minilm_weighted",
-    ),
-    System(
-        "hybrid_minilm_combmnz",
-        {"SYSTEM": "hybrid", "MODEL": "minilm", "HYBRID_FUSION": "combmnz"},
-        PROJECT_ROOT / "evaluation/output/hybrid_minilm_combmnz",
-    ),
-    System(
-        "hyde_minilm_single",
-        {"SYSTEM": "hyde", "MODEL": "minilm", "HYDE_MODE": "single"},
-        PROJECT_ROOT / "evaluation/output/hyde_minilm_single",
-    ),
-    System(
-        "hyde_minilm_mean",
-        {"SYSTEM": "hyde", "MODEL": "minilm", "HYDE_MODE": "mean"},
-        PROJECT_ROOT / "evaluation/output/hyde_minilm_mean",
-    ),
-    System(
-        "hyde_minilm_mean_q",
-        {"SYSTEM": "hyde", "MODEL": "minilm", "HYDE_MODE": "mean_q"},
-        PROJECT_ROOT / "evaluation/output/hyde_minilm_mean_q",
-    ),
-]
+# Add systems here. One entry per run; the label is also the snapshot name.
+# Systems: default, advanced, semantic-best, hybrid. Addons (info_need, query
+# expansion, HyDE) are only applied to advanced and hybrid.
+OUTPUT_ROOT = PROJECT_ROOT / "evaluation/output"
+
+ADDONS = ("info_need", "qe_in", "qe_syn", "qe_llm", "hyde")
+
+
+def all_systems() -> list[System]:
+    base = [
+        System("default", {"SYSTEM": "default"}, OUTPUT_ROOT / "default"),
+        System("advanced", {"SYSTEM": "advanced"}, OUTPUT_ROOT / "advanced"),
+        System(
+            "semantic_minilm_fused",
+            {"SYSTEM": "semantic", "MODEL": "minilm", "STRATEGY": "fused"},
+            OUTPUT_ROOT / "semantic_minilm",
+        ),
+        System(
+            "hybrid_minilm_rrf",
+            {"SYSTEM": "hybrid", "MODEL": "minilm", "HYBRID_FUSION": "rrf"},
+            OUTPUT_ROOT / "hybrid_minilm_rrf",
+        ),
+    ]
+    addon_bases = [
+        (system.label, system.make_args, system.output)
+        for system in base
+        if system.make_args["SYSTEM"] in ("advanced", "hybrid")
+    ]
+    for addon in ADDONS:
+        for label, make_args, output in addon_bases:
+            base.append(
+                System(
+                    f"{label}_{addon}",
+                    {**make_args, "ADDON": addon},
+                    output.with_name(f"{output.name}_{addon}"),
+                )
+            )
+    return base
+
+
+SYSTEMS: list[System] = all_systems()
 
 # name -> (description, function)
 GRAPHS: dict[str, tuple[str, GraphFn]] = {}
@@ -205,17 +180,20 @@ def collect_metrics(
 ) -> Metrics:
     collected: Metrics = {}
     for system in systems:
-        if run and not run_evaluation(system):
-            continue
-
-        metrics = load_snapshot(output_dir, system.label)
-        if metrics is None:
-            metrics_file = system.output / "metrics.txt"
-            if not metrics_file.is_file():
-                print(f"    no metrics for {system.label} ({metrics_file}), skipping", file=sys.stderr)
+        if run:
+            if not run_evaluation(system):
                 continue
-            metrics = parse_metrics(metrics_file)
+            metrics = parse_metrics(system.output / "metrics.txt")
             save_snapshot(output_dir, system.label, metrics)
+        else:
+            metrics = load_snapshot(output_dir, system.label)
+            if metrics is None:
+                metrics_file = system.output / "metrics.txt"
+                if not metrics_file.is_file():
+                    print(f"    no metrics for {system.label} ({metrics_file}), skipping", file=sys.stderr)
+                    continue
+                metrics = parse_metrics(metrics_file)
+                save_snapshot(output_dir, system.label, metrics)
         collected[system.label] = metrics
         print(f"    {system.label}: {len(metrics)} metrics from {system.output / 'metrics.txt'}")
     if not collected:
@@ -257,6 +235,17 @@ def filter_queries(metrics: Metrics, queries: list[str]) -> Metrics:
     }
 
 
+def place_legend(axis, columns: int) -> None:
+    """Put the legend below the axes so it never covers the data."""
+    axis.legend(
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.12),
+        ncol=max(1, columns),
+        fontsize="small",
+        frameon=False,
+    )
+
+
 def plot_metric_by_query(
     metrics: Metrics,
     path: Path,
@@ -287,11 +276,11 @@ def plot_metric_by_query(
     axis.set_xlabel("query")
     axis.set_ylabel(metric)
     axis.set_title(title)
-    axis.legend(fontsize="small")
+    place_legend(axis, min(4, len(systems)))
     axis.grid(axis="y", alpha=0.3)
     path.parent.mkdir(parents=True, exist_ok=True)
     figure.tight_layout()
-    figure.savefig(path, dpi=150)
+    figure.savefig(path, dpi=150, bbox_inches="tight")
     plt.close(figure)
     print(f"    wrote {path}")
 
@@ -346,6 +335,50 @@ def p10_by_query(metrics: Metrics, out_dir: Path) -> None:
 @graph("map_overall", "Mean average precision over all queries, one bar per system.")
 def map_overall(metrics: Metrics, out_dir: Path) -> None:
     plot_overall(metrics, out_dir / "map_overall.png", "MAP (all queries)", "map")
+
+
+# 11 standard recall levels reported by trec_eval's iprec_at_recall_*.
+PR_RECALLS = tuple(f"{step / 10:.2f}" for step in range(11))
+
+
+@graph("precision_recall", "Interpolated precision at each recall level, one curve per system.")
+def precision_recall(metrics: Metrics, out_dir: Path) -> None:
+    import matplotlib.pyplot as plt
+
+    figure, axis = plt.subplots(figsize=(7, 5))
+    rows: list[tuple[str, str, str]] = []
+    for system, per_metric in metrics.items():
+        points = []
+        for recall in PR_RECALLS:
+            value = per_metric.get(f"iprec_at_recall_{recall}", {}).get("all")
+            if value is None:
+                continue
+            points.append((float(recall), value))
+            rows.append((system, recall, f"{value:.6f}"))
+        if points:
+            recalls, precisions = zip(*points)
+            axis.plot(recalls, precisions, marker="o", markersize=3, label=system)
+
+    axis.set_xlabel("recall")
+    axis.set_ylabel("interpolated precision")
+    axis.set_title("Precision-recall (all queries)")
+    axis.set_xlim(0, 1)
+    axis.set_ylim(0, 1)
+    axis.grid(alpha=0.3)
+    place_legend(axis, min(3, len(metrics)))
+    path = out_dir / "precision_recall.png"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    figure.tight_layout()
+    figure.savefig(path, dpi=150, bbox_inches="tight")
+    plt.close(figure)
+    print(f"    wrote {path}")
+
+    csv_path = out_dir / "precision_recall.csv"
+    with csv_path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(("system", "recall", "precision"))
+        writer.writerows(rows)
+    print(f"    wrote {csv_path}")
 
 
 # --------------------------------------------------------------------------- #

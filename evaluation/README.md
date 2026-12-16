@@ -11,8 +11,11 @@ evaluation/
 ├── queries/            # one JSON Solr request per topic: 0001.json, 0002.json, ...
 ├── qrels/              # one relevance file per topic: 0001.txt, 0002.txt, ...
 ├── scripts/
-│   ├── query_solr.py     # run every query against Solr
-│   ├── query_semantic.py # run every query against a semantic core
+│   ├── query.py          # unified retriever: --system + --addon -> TREC run
+│   ├── query_solr.py     # individual runners (kept for direct use)
+│   ├── query_semantic.py
+│   ├── query_hybrid.py
+│   ├── query_hyde.py
 │   ├── solr2trec.py      # Solr JSON responses -> TREC run format
 │   ├── qrels2trec.py     # qrels files -> TREC qrels (skips unjudged entries)
 │   ├── update_qrels.py   # add retrieved-but-unjudged docs to a qrels file
@@ -23,8 +26,9 @@ evaluation/
     ├── default/          # default-system results and metrics
     │   └── cards/        # default-system exported card JSON
     ├── advanced/         # advanced-system results and metrics
-    │   └── cards/        # advanced-system exported card JSON
-    └── semantic_minilm/  # semantic results, one directory per model
+    ├── semantic_minilm/  # semantic results, one directory per model
+    └── hybrid_minilm_rrf/  # hybrid results, one directory per model + fusion
+        # addon runs append _<addon>: advanced_qe_in/, hybrid_minilm_rrf_hyde/, ...
 ```
 
 ## Input files
@@ -125,9 +129,39 @@ then runs `evaluate.sh`, which:
   fusion inside the dense branch.
 
 All systems share the same `qrels/*.txt`; each output directory gets its own
-`qrels.trec` snapshot and its own `results.trec`, so default, advanced and every
-semantic model coexist under `output/`. Re-running a system overwrites that
+`qrels.trec` snapshot and its own `results.trec`, so default, advanced, semantic
+and hybrid coexist under `output/`. Re-running a system overwrites that
 system's generated files, but leaves the others untouched.
+
+### Addons
+
+`ADDON` applies a query transformation on top of the running system. It is only
+allowed for `advanced` and `hybrid` (the others exit with an error):
+
+| `ADDON` | effect |
+|---|---|
+| `none` (default) | the original `query` |
+| `info_need` | use the `information_need` description instead |
+| `qe_in` | the full-description expanded query (`query_expansion/IN-expansion`) |
+| `qe_syn` | the synonym-expanded query (`query_expansion/synonym-based`) |
+| `qe_llm` | the LLM-rewritten query (`query_expansion/LLM-rewrite`) |
+| `hyde` | HyDE: hypothetical-document vectors on the dense side, generated text appended on the BM25 side (`HYDE_MODE=single|mean|mean_q`) |
+
+Addon runs get their own output directory (`advanced_qe_in/`,
+`hybrid_minilm_rrf_hyde/`, ...):
+
+```bash
+make evaluate SYSTEM=advanced ADDON=qe_in
+make evaluate SYSTEM=hybrid ADDON=hyde HYDE_MODE=mean_q
+make evaluate SYSTEM=advanced ADDON=hyde MM=2          # relax minimum-should-match
+make post-eval SYSTEM=hybrid ADDON=info_need QUERY="0001 0002"
+```
+
+`MM` overrides the BM25 minimum-should-match for that run (`2`, `2<50%`, ...). This matters for addons that make the query longer: with the advanced default `mm=2<75%`, expanded queries often match almost nothing, so a relaxed `MM` separates the addon's effect from that parameter clash.
+
+Every combination goes through one entry point, `evaluation/scripts/query.py`
+(`--system` + `--addon`), which dispatches to the same dense, BM25 and fusion
+helpers used by the individual scripts.
 
 Use another Solr port or core when needed:
 
@@ -197,7 +231,10 @@ card text needs a closer look.
 `evaluation/scripts/eval_graphs.py` runs `make evaluate` once per registered
 system, parses each `metrics.txt`, snapshots it to
 `evaluation/output/graphs/metrics/<label>.json`, and renders every registered
-graph to `evaluation/output/graphs/*.png`.
+graph to `evaluation/output/graphs/*.png`. The `precision_recall` graph also
+records the curve data in `evaluation/output/graphs/precision_recall.csv`
+(system, recall level, interpolated precision), taken from trec_eval's
+`iprec_at_recall_*` for the all-query aggregate.
 
 ```bash
 make graphs                                              # evaluate all systems + plot
