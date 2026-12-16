@@ -1,0 +1,16 @@
+{
+  "query_id": "0008",
+  "query": "(discard OR remove OR can't attach) Energy opponent's",
+  "information_need": "Cards that remove, discard, or prevent the attachment of Energy on your opponent's Pokémon.",
+  "generator": "claude-opus-5-5 (fresh context, no tools, single pass)",
+  "prompt_version": "v1",
+  "temperature": null,
+  "generated_at": "2026-12-16",
+  "documents": [
+    "Rustjaw | pokemon | Stage 1 | Metal | Attack Corrode: Discard an Energy from your opponent's Active Pokémon.",
+    "Energy Disruptor | trainer | Item | Colorless | Effect: Choose 1 of your opponent's Pokémon. Discard an Energy from that Pokémon.",
+    "Nullfield Tower | trainer | Stadium | Colorless | Effect: Players can't attach Special Energy cards from their hand to their Pokémon.",
+    "Hexmoth | pokemon | Basic | Psychic | Ability Draining Dust: As long as this Pokémon is in the Active Spot, your opponent can't attach Energy cards from their hand to their Active Pokémon.",
+    "Tremorbeast | pokemon | Stage 2 | Fighting | Attack Shatter Ground: 90 damage. Flip 2 coins. For each heads, discard an Energy from your opponent's Active Pokémon."
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "query_id": "0002",
+  "query": "move discard energy",
+  "information_need": "A player wants to find cards whose abilities or attacks manipulate Energy, such as attaching, moving, discarding, or recovering Energy",
+  "generator": "claude-opus-5-5 (fresh context, no tools, single pass)",
+  "prompt_version": "v1",
+  "temperature": null,
+  "generated_at": "2026-12-16",
+  "documents": [
+    "Voltaic Weaver | pokemon | Stage 1 | Lightning | Ability Current Shift: As often as you like during your turn, you may move a Lightning Energy from 1 of your Benched Pokémon to your Active Pokémon.",
+    "Energy Siphon Device | trainer | Item | Colorless | Effect: Put up to 2 basic Energy cards from your discard pile into your hand.",
+    "Torrentia | pokemon | Stage 2 | Water | Attack Tidal Overflow: Discard all Energy from this Pokémon. This attack does 60 damage for each Energy card discarded in this way.",
+    "Bloomkin | pokemon | Basic | Grass | Ability Verdant Gift: Once during your turn, you may search your deck for a Grass Energy card and attach it to 1 of your Pokémon. Then, shuffle your deck.",
+    "Recycle Core Energy | energy | Special Energy | Colorless | Effect: As long as this card is attached to a Pokémon, it provides Colorless Energy. When the Pokémon this card is attached to is Knocked Out, you may attach this card to 1 of your Benched Pokémon instead of putting it into the discard pile."
+  ]
+}
