@@ -1,0 +1,16 @@
+{
+  "query_id": "0004",
+  "query": "ability draw cards search deck",
+  "information_need": "A player wants to find Pokémon cards whose abilities or attacks allow them to draw cards or search their deck for cards",
+  "generator": "claude-opus-5-5 (fresh context, no tools, single pass)",
+  "prompt_version": "v1",
+  "temperature": null,
+  "generated_at": "2026-12-16",
+  "documents": [
+    "Scrollwing | pokemon | Basic | Colorless | Ability Swift Study: Once during your turn, you may draw 2 cards.",
+    "Seekerfox | pokemon | Stage 1 | Psychic | Ability Foresight Search: Once during your turn, you may search your deck for any card and put it into your hand. Then, shuffle your deck.",
+    "Burrowdig | pokemon | Basic | Fighting | Attack Dig Up: Search your deck for up to 2 Trainer cards, reveal them, and put them into your hand. Then, shuffle your deck.",
+    "Archivist Elowen | trainer | Supporter | Colorless | Effect: Draw cards until you have 7 cards in your hand.",
+    "Pagebloom | pokemon | Stage 1 | Grass | Ability Unfolding Wisdom: Once during your turn, if this Pokémon is in the Active Spot, you may draw cards until you have 6 cards in your hand."
+  ]
+}

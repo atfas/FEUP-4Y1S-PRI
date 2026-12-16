@@ -1,0 +1,16 @@
+{
+  "query_id": "0001",
+  "query": "discard pile",
+  "information_need": "A Pokémon TCG player wants to find Pokémon cards whose attacks interact with the discard pile, in order to identify cards that could support a discard-based strategy.",
+  "generator": "claude-opus-5-5 (fresh context, no tools, single pass)",
+  "prompt_version": "v1",
+  "temperature": null,
+  "generated_at": "2026-12-16",
+  "documents": [
+    "Gravemaw | pokemon | Stage 1 | Darkness | Attack Grave Feast: This attack does 30 damage for each Pokémon in your discard pile.",
+    "Ashen Pyreling | pokemon | Basic | Fire | Ability Cinder Recall: Once during your turn, you may put a Fire Energy card from your discard pile into your hand.",
+    "Tombkeeper Ralith | trainer | Supporter | Colorless | Effect: Discard up to 3 cards from your hand. Then, draw 4 cards. If you discarded a Pokémon this way, draw 1 more card.",
+    "Wraithmire | pokemon | Stage 2 | Psychic | Attack Spirit Harvest: Choose up to 3 Pokémon in your discard pile. This attack does 40 damage for each Pokémon you chose. Then, shuffle those Pokémon into your deck.",
+    "Boneshard Golem | pokemon | Stage 1 | Fighting | Attack Rubble Toss: Discard the top 3 cards of your deck. This attack does 50 damage for each Trainer card discarded this way."
+  ]
+}

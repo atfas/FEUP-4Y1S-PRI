@@ -473,3 +473,10 @@ card:aurora-energy-sword-shield-186 1
 card:voltaic-l-energy-pitch-black-84 1
 card:counter-energy-crimson-invasion-100 1
 card:shadowy-d-energy-pitch-black-83 1
+card:prism-energy-next-destinies-93 1
+card:shuckle-lost-thunder-16 1
+card:vikavolt-sun-moon-52 1
+card:girafarig-skyridge-58 1
+card:medical-energy-paradox-rift-182 1
+card:herbal-energy-furious-fists-103 1
+card:electivire-fb-lv-x-supreme-victors-144 1

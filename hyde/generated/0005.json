@@ -1,0 +1,16 @@
+{
+  "query_id": "0005",
+  "query": "realistic style",
+  "information_need": "A collector wants to discover Pokémon cards illustrated in a realistic style.",
+  "generator": "claude-opus-5-5 (fresh context, no tools, single pass)",
+  "prompt_version": "v1",
+  "temperature": null,
+  "generated_at": "2026-12-16",
+  "documents": [
+    "Timberstag | pokemon | Basic | Grass | Attack Antler Charge: 70 damage. | The illustration renders Timberstag in a realistic, photographic style, with detailed fur texture and natural forest lighting.",
+    "Stormhawk | pokemon | Stage 1 | Colorless | Attack Gale Dive: This attack does 20 damage to 1 of your opponent's Benched Pokémon. | Painted in a lifelike realistic style, the artwork shows Stormhawk mid-flight against a lifelike thunderstorm sky.",
+    "Riverotter | pokemon | Basic | Water | Attack Splash Play: Draw a card. | This card features a realistic, nature-documentary style illustration of Riverotter floating on a sunlit river.",
+    "Granitusk | pokemon | Stage 2 | Fighting | Attack Tusk Quake: This attack also does 20 damage to each Benched Pokémon (both yours and your opponent's). | The realistic illustration depicts Granitusk with true-to-life rock textures and anatomical detail on a desert plateau.",
+    "Emberlynx | pokemon | Basic | Fire | Attack Flame Pounce: Flip a coin. If heads, your opponent's Active Pokémon is now Burned. | Emberlynx is drawn in a realistic, wildlife-painting style, its fur glowing with lifelike embers at dusk."
+  ]
+}

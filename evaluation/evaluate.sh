@@ -30,8 +30,15 @@ case "${SYSTEM}" in
         OUTPUT_DIR="${EVALUATION_DIR}/output/hybrid_${MODEL}_${HYBRID_FUSION:-rrf}"
         SYSTEM_CONFIG="${PROJECT_ROOT}/solr/conf/advanced-system.json"
         ;;
+    hyde)
+        # Same vector core as semantic; only the query vector changes
+        # (hypothetical cards from hyde/generated/).
+        SOLR_CORE="${SOLR_CORE:-cards_${MODEL}}"
+        OUTPUT_DIR="${EVALUATION_DIR}/output/hyde_${MODEL}_${HYDE_MODE:-mean_q}"
+        SYSTEM_CONFIG=""
+        ;;
     *)
-        printf 'Set SYSTEM to default, advanced, semantic or hybrid.\n' >&2
+        printf 'Set SYSTEM to default, advanced, semantic, hybrid or hyde.\n' >&2
         exit 1
         ;;
 esac
@@ -69,7 +76,7 @@ if [[ "${core_status}" != "200" ]]; then
     exit 1
 fi
 
-if [[ "${SYSTEM}" != "semantic" ]]; then
+if [[ "${SYSTEM}" != "semantic" && "${SYSTEM}" != "hyde" ]]; then
     printf 'Selecting %s search system on %s/%s...\n' "${SYSTEM}" "${SOLR_URI%/}" "${SOLR_CORE}" >&2
     curl --fail --silent --show-error \
         --request POST \
@@ -107,6 +114,15 @@ if [[ "${SYSTEM}" == "semantic" ]]; then
         --model "${MODEL}" \
         --strategy "${STRATEGY:-fused}" \
         --query-field "${QUERY_FIELD:-query}" \
+        > "${OUTPUT_DIR}/results.trec"
+elif [[ "${SYSTEM}" == "hyde" ]]; then
+    uv run python "${EVALUATION_DIR}/scripts/query_hyde.py" \
+        --queries "${QUERIES_DIR}" \
+        --uri "${SOLR_URI}" \
+        --core "${SOLR_CORE}" \
+        --model "${MODEL}" \
+        --mode "${HYDE_MODE:-mean_q}" \
+        --strategy "${STRATEGY:-fused}" \
         > "${OUTPUT_DIR}/results.trec"
 elif [[ "${SYSTEM}" == "hybrid" ]]; then
     uv run python "${EVALUATION_DIR}/scripts/query_hybrid.py" \

@@ -1,0 +1,16 @@
+{
+  "query_id": "0003",
+  "query": "ocean OR sea OR marine OR aquatic",
+  "information_need": "A collector wants to find cards that live in the sea or the ocean or an aquatic environment",
+  "generator": "claude-opus-5-5 (fresh context, no tools, single pass)",
+  "prompt_version": "v1",
+  "temperature": null,
+  "generated_at": "2026-12-16",
+  "documents": [
+    "Coralune | pokemon | Basic | Water | Attack Reef Pulse: Heal 20 damage from each of your Benched Pokémon. | Coralune lives among warm coral reefs in shallow ocean waters, where it glows softly to attract small fish.",
+    "Abyssquall | pokemon | Stage 2 | Water | Attack Deep Sea Crush: This attack does 30 more damage for each Water Energy attached to this Pokémon. | Abyssquall dwells in the deepest trenches of the sea, where crushing pressure has hardened its scaled armor.",
+    "Kelpmane | pokemon | Stage 1 | Grass | Ability Tidal Veil: As long as this Pokémon is on your Bench, prevent all damage done to it by attacks. | Kelpmane drifts through underwater kelp forests along rocky coastlines, its mane indistinguishable from seaweed.",
+    "Marina Lagoon | trainer | Stadium | Colorless | Effect: Once during each player's turn, that player may attach a Water Energy card from their hand to 1 of their Benched Water Pokémon. | This stadium depicts a calm turquoise lagoon surrounded by sea cliffs and open ocean.",
+    "Shellbreaker | pokemon | Basic | Water | Attack Riptide Slam: Flip a coin. If heads, this attack does 40 more damage. | Shellbreaker is a marine Pokémon that patrols sandy sea floors, cracking open shells with its heavy claws."
+  ]
+}

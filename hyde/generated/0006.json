@@ -1,0 +1,16 @@
+{
+  "query_id": "0006",
+  "query": "discard pile \"Pokémon\" AND (\"Bench\" OR \"hand\" OR deck)",
+  "information_need": "Cards that bring back Pokémon from the discard pile (either directly onto the Bench or back into your hand/deck).",
+  "generator": "claude-opus-5-5 (fresh context, no tools, single pass)",
+  "prompt_version": "v1",
+  "temperature": null,
+  "generated_at": "2026-12-16",
+  "documents": [
+    "Revival Lantern | trainer | Item | Colorless | Effect: Put a Basic Pokémon from your discard pile onto your Bench.",
+    "Phoenixtail | pokemon | Stage 2 | Fire | Ability Rekindle: Once during your turn, you may put a Pokémon from your discard pile into your hand.",
+    "Spirit Shepherd Mara | trainer | Supporter | Colorless | Effect: Shuffle up to 4 Pokémon from your discard pile into your deck. Then, draw 2 cards.",
+    "Necrobloom | pokemon | Stage 1 | Psychic | Attack Call from Beyond: Put up to 2 Pokémon from your discard pile onto your Bench.",
+    "Second Wind Energy | energy | Special Energy | Colorless | Effect: This card provides Colorless Energy. When you attach this card from your hand to a Pokémon, you may put a Pokémon from your discard pile into your hand."
+  ]
+}

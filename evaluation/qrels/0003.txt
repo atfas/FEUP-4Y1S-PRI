@@ -506,3 +506,17 @@ card:kyogre-crown-zenith-36 1
 card:kyogre-celestial-storm-46 1
 card:kyogre-ex-dark-explorers-26 1
 card:kyogre-call-of-legends-12 1
+card:wailord-triumphant-31 1
+card:marshtomp-celestial-storm-34 1
+card:team-aqua-s-poochyena-ex-team-magma-vs-team-aqua-55 0
+card:carracosta-unified-minds-45 1
+card:team-aqua-s-corphish-ex-team-magma-vs-team-aqua-26 0
+card:finneon-stormfront-61 1
+card:sealeo-mysterious-treasures-62 1
+card:palkia-ex-breakpoint-31 0
+card:swampert-ex-ex-team-magma-vs-team-aqua-95 1
+card:team-aqua-s-seviper-ex-team-magma-vs-team-aqua-17 0
+card:finizen-twilight-masquerade-59 1
+card:octillery-mysterious-treasures-57 1
+card:sealeo-rising-rivals-77 1
+card:misty-s-poliwrath-gym-heroes-31 0

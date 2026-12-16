@@ -1,0 +1,16 @@
+{
+  "query_id": "0007",
+  "query": "search deck basic bench",
+  "information_need": "Attacks or Abilities that search your deck for a Basic Pokémon (or Pokémon with 90 HP or less) and put it directly onto your Bench.",
+  "generator": "claude-opus-5-5 (fresh context, no tools, single pass)",
+  "prompt_version": "v1",
+  "temperature": null,
+  "generated_at": "2026-12-16",
+  "documents": [
+    "Nestcaller | pokemon | Basic | Colorless | Attack Call for Family: Search your deck for up to 2 Basic Pokémon and put them onto your Bench. Then, shuffle your deck.",
+    "Hivequeen | pokemon | Stage 1 | Grass | Ability Swarm Summons: Once during your turn, you may search your deck for a Basic Pokémon and put it onto your Bench. Then, shuffle your deck.",
+    "Gathering Horn | trainer | Item | Colorless | Effect: Search your deck for up to 3 Basic Pokémon and put them onto your Bench. Then, shuffle your deck.",
+    "Packleader Fenn | trainer | Supporter | Colorless | Effect: Search your deck for up to 2 Pokémon with 90 HP or less and put them onto your Bench. Then, shuffle your deck.",
+    "Beacon Sprite | pokemon | Basic | Lightning | Ability Signal Flare: When you play this Pokémon from your hand onto your Bench during your turn, you may search your deck for a Pokémon with 90 HP or less and put it onto your Bench. Then, shuffle your deck."
+  ]
+}
