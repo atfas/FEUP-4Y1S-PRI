@@ -30,26 +30,33 @@ formulations, which can also change query parsing.
 
 ## Common judgments and evaluation
 
-[`qrels.trec`](qrels.trec) is the union of the graded judgments from the
-LLM, full-description and synonym experiments, keyed by topic and card. It
-includes previously graded cards outside the saved runs. Conflicting grades
-abort the merge. There were no conflicts and every retrieved card was judged.
+[`qrels.trec`](qrels.trec) is the union of the graded judgments from the LLM
+and full-description experiments, keyed by topic and card. Those experiments
+were seeded with the synonym experiment's judgments. Their review copies were
+subsequently reconciled with [`evaluation/qrels/`](../../evaluation/qrels/):
+shared graded judgments take precedence, including when a previous experiment
+judgment differs, and missing shared grades are included. Experiment-only
+judgments remain. The older synonym qrels are historical and are not merged
+again because some of their grades have since changed in the shared qrels.
+Conflicting grades between the reconciled review copies abort the merge. Every
+retrieved card was judged.
 There are 502 distinct topic-card pairs in the combined five-topic runs of the
 first three formulations, and 567 after including the synonym runs. Ungraded
-placeholders outside the runs are excluded. The synonym qrels were already
-covered by the previous union, so adding them did not change it.
+placeholders outside the runs are excluded.
 
 For the four-method comparison, [`qrels-synonym-topics.trec`](qrels-synonym-topics.trec)
 restricts the same judgments to IN2, IN4 and IN5. All four methods are
 evaluated on those topics and their means use exactly those three needs.
 
 The judgments include previous judgments and AI-assisted assessments, with
-user decisions on five artwork cases. As requested, the existing judgments
-are treated as reviewed for this comparison. The same AI assistant generated
-the rewrites and many assessments, which remains a limitation of the study.
-The source qrels and runs are not modified by the merge.
+user decisions on artwork cases. The shared grade for Seel superseded an
+earlier user assessment in the LLM review copy. As requested, the existing
+judgments are treated as reviewed for this comparison. The same AI assistant
+generated the rewrites and many assessments, which remains a limitation of
+the study. The source qrels and runs are not modified by the merge.
 
-Rebuild the common snapshot and metric files from the repository root:
+After reconciling the two review copies with the current shared judgments,
+rebuild the common snapshot and metric files from the repository root:
 
 ```bash
 set -euo pipefail
@@ -65,8 +72,6 @@ diff -u \
     --qrels query_expansion/LLM-rewrite/output/review-qrels
   UV_NO_SYNC=1 uv run python evaluation/scripts/qrels2trec.py \
     --qrels query_expansion/IN-expansion/output/review-qrels
-  UV_NO_SYNC=1 uv run python evaluation/scripts/qrels2trec.py \
-    --qrels query_expansion/synonym-based/comparison/qrels
 } | sort -k1,1n -k3,3 | awk '
   BEGIN { OFS=" " }
   {
@@ -164,12 +169,12 @@ table.
 
 | Need | Original | Expanded | Full description |
 |---|---:|---:|---:|
-| IN1 | 0.3247 | 0.2544 | 0.0000 |
-| IN2 | 0.1639 | 0.1248 | 0.1380 |
-| IN3 | 0.4425 | 0.3188 | 0.0000 |
-| IN4 | 0.2439 | 0.2439 | 0.1514 |
-| IN5 | 0.0457 | 0.0051 | 0.0000 |
-| MAP | 0.2441 | 0.1894 | 0.0579 |
+| IN1 | 0.2439 | 0.1911 | 0.0000 |
+| IN2 | 0.1235 | 0.0940 | 0.1064 |
+| IN3 | 0.2146 | 0.1546 | 0.0000 |
+| IN4 | 0.1484 | 0.1484 | 0.0921 |
+| IN5 | 0.0364 | 0.0034 | 0.0000 |
+| MAP | 0.1534 | 0.1183 | 0.0397 |
 
 ## Four-method results on IN2, IN4 and IN5
 
@@ -199,17 +204,17 @@ tables. The complete metric outputs are saved alongside this report.
 
 | Need | Original | Synonym | LLM-expanded | Full description |
 |---|---:|---:|---:|---:|
-| IN2 | 0.1639 | 0.1363 | 0.1248 | 0.1380 |
-| IN4 | 0.2439 | 0.2439 | 0.2439 | 0.1514 |
-| IN5 | 0.0457 | 0.2208 | 0.0051 | 0.0000 |
-| Three-topic MAP | 0.1512 | 0.2003 | 0.1246 | 0.0965 |
+| IN2 | 0.1235 | 0.1027 | 0.0940 | 0.1064 |
+| IN4 | 0.1484 | 0.1484 | 0.1484 | 0.0921 |
+| IN5 | 0.0364 | 0.1370 | 0.0034 | 0.0000 |
+| Three-topic MAP | 0.1028 | 0.1293 | 0.0819 | 0.0662 |
 
 For IN2, the synonym rewrite reduces P@10 from 1.0 to 0.8 and retrieves
 47 relevant cards in its top 50, versus 50 for the original. For IN4, both
 retrieve 50 relevant cards and have identical metrics, despite different
 rankings; 36 relevant synonym results are absent from the other three saved
 top-50 runs. For IN5, synonym P@10 improves from 0.5 to 0.9 and its top 50
-contains 31 relevant cards, versus 13 for the original; 19 of those 31 do not
+contains 31 relevant cards, versus 16 for the original; 19 of those 31 do not
 appear in the other three saved top-50 runs. These uniqueness counts apply
 only to the saved rankings, not the whole collection.
 
@@ -224,7 +229,7 @@ only to the saved rankings, not the whole collection.
 - **IN2 — Energy manipulation:** Original and full-description top tens are
   entirely relevant, while the expansion ranks Yamask (Plasma Freeze 54)
   third; its effect moves damage counters, not Energy. Their top-50 relevant
-  counts are 50, 43 and 44 respectively.
+  counts are 50, 43 and 45 respectively.
 - **IN3 — sea habitat:** Original and expansion both have ten relevant
   results at the top. The full description returns one card, Rare Candy
   (EX Sandstorm 88), which is a Trainer rather than a sea-dwelling Pokémon.
@@ -232,12 +237,12 @@ only to the saved rankings, not the whole collection.
   cards in the top 50. The full description retrieves 37; its seventh result,
   Delcatty ex (EX Crystal Guardians 91), searches the discard pile rather than
   the deck.
-- **IN5 — realistic artwork:** Original and expansion retrieve 13 and 5
+- **IN5 — realistic artwork:** Original and expansion retrieve 16 and 5
   relevant cards respectively in their top 50. The full description returns
   one card, Sandile (Dark Explorers 64), judged non-relevant. P@10 is zero for
   both modified formulations.
 
-Across the five needs, the expansion finds 89 relevant topic-card pairs in its
+Across the five needs, the expansion finds 88 relevant topic-card pairs in its
 top-50 runs that appear in neither of the other two formulations' top-50 runs.
 These are unique within the saved rankings, not necessarily unique in the
 whole collection.

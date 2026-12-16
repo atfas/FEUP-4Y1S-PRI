@@ -73,7 +73,10 @@ done
 The first copy reuses the previously reviewed judgments for topics 0002, 0004
 and 0005; the second supplies the remaining shared qrels. The commands
 overwrite the named runs and exported card files. `cp -n` preserves existing
-review copies on reruns; changes there never update shared qrels.
+review copies on reruns; it does not synchronize newer shared grades. Before
+evaluation, add missing graded shared judgments and replace conflicting
+grades in the review copies with the values from `evaluation/qrels/`.
+Changes to the review copies never update shared qrels.
 Review the ungraded results from **both** runs against the original need and
 add `0` or `1` to the corresponding lines. The export can include older
 unjudged placeholders outside these runs. See the
@@ -142,14 +145,18 @@ human judgments**. They should be checked by the project team, particularly
 the subjective artwork judgments. Using an LLM to both rewrite queries and
 assess relevance may introduce bias.
 
-The user assessed the four remaining borderline IN5 cards: Seel (EX Dragon
-Frontiers 62) as relevant; Durant ex (Surging Sparks 4), Whiscash (EX Holon
-Phantoms 55), and Kabuto (EX Holon Phantoms 67) as not relevant. These four
-lines are marked `user-assessed` in the review qrels.
+The user initially assessed the four remaining borderline IN5 cards: Seel
+(EX Dragon Frontiers 62) as relevant; Durant ex (Surging Sparks 4), Whiscash
+(EX Holon Phantoms 55), and Kabuto (EX Holon Phantoms 67) as not relevant.
+During reconciliation, the shared [`evaluation/qrels/`](../../evaluation/qrels/)
+grade for Seel, not relevant, superseded the initial assessment. The other
+three retain their `user-assessed` labels.
 
-All cards in both saved top-50 runs now have a judgment. Three older ungraded
-placeholders remain outside those runs. The earlier preliminary metrics do
-not include the new assessments and must not be presented as reviewed results.
+All cards in both saved top-50 runs now have a judgment. One older ungraded
+placeholder remains outside those runs. Shared graded judgments have been
+added or used to replace differing grades in the review copy. The earlier
+preliminary metrics do not include these updates and must not be presented
+as current results.
 
 ## Results with current assessments
 
@@ -161,12 +168,12 @@ topic; the last row is the mean over the five topics.
 
 | Need | P@10 original | P@10 rewrite | nDCG@10 original | nDCG@10 rewrite | AP original | AP rewrite |
 |---|---:|---:|---:|---:|---:|---:|
-| 0001 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 0.3247 | 0.2544 |
-| 0002 | 1.0000 | 0.9000 | 1.0000 | 0.8900 | 0.1832 | 0.1394 |
-| 0003 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 0.4425 | 0.3188 |
-| 0004 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 0.2793 | 0.2793 |
-| 0005 | 0.5000 | 0.0000 | 0.4584 | 0.0000 | 0.0457 | 0.0051 |
-| Mean | 0.9000 | 0.7800 | 0.8917 | 0.7780 | 0.2551 | 0.1994 |
+| 0001 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 0.2439 | 0.1911 |
+| 0002 | 1.0000 | 0.9000 | 1.0000 | 0.8900 | 0.1337 | 0.1018 |
+| 0003 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 0.2146 | 0.1546 |
+| 0004 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 0.1582 | 0.1582 |
+| 0005 | 0.5000 | 0.0000 | 0.4584 | 0.0000 | 0.0364 | 0.0034 |
+| Mean | 0.9000 | 0.7800 | 0.8917 | 0.7780 | 0.1574 | 0.1218 |
 
 - **IN1:** Both top tens are relevant, but the original has 50 relevant
   cards in its top 50 versus 41 for the rewrite. The rewrite finds relevant
@@ -179,7 +186,7 @@ topic; the last row is the mean over the five topics.
   in its top 50 versus 41 for the rewrite.
 - **IN4:** All 50 cards in each run are relevant under the current judgments,
   so their AP values are equal despite different rankings.
-- **IN5:** The original has 13 relevant cards in its top 50, while the
+- **IN5:** The original has 16 relevant cards in its top 50, while the
   rewrite has 5; none of the rewrite's top 10 were judged relevant. Artwork
   relevance is subjective and these labels need independent review.
 

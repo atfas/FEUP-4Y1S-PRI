@@ -74,9 +74,12 @@ done
 The commands overwrite the named runs and exported card files. The first copy
 seeds topics 0002, 0004 and 0005 with the earlier synonym experiment's reviewed
 judgments; the second supplies the other shared qrels. `cp -n` preserves
-existing review copies on reruns. This experiment does not copy or modify the
-LLM-rewrite judgments. Review newly retrieved cards from **both** runs against
-the original information need and add `0` or `1` in the isolated review copy.
+existing review copies on reruns; it does not synchronize newer shared grades.
+Before evaluation, add missing graded shared judgments and replace conflicting
+grades in the review copies with the values from `evaluation/qrels/`. This
+experiment does not copy or modify the LLM-rewrite judgments. Review newly
+retrieved cards from **both** runs against the original information need and
+add `0` or `1` in the isolated review copy.
 The exporter can include older unjudged placeholders outside these two runs.
 See the [evaluation instructions](../../evaluation/README.md).
 
@@ -145,9 +148,11 @@ left unchanged. These are AI assessments, **not independent human judgments**,
 and should be checked by the project team. The user judged IN5's Sandile
 (Dark Explorers 64) not relevant; its line is marked `user-assessed`.
 
-All cards in both saved runs now have a judgment. Three older ungraded
-placeholders remain outside those runs. The preliminary qrels snapshot and
-metrics do not include the new assessments and have been superseded by the
+All cards in both saved runs now have a judgment. One older ungraded
+placeholder remains outside those runs. Shared graded judgments from
+[`evaluation/qrels/`](../../evaluation/qrels/) have been added or used to
+replace differing grades in the review copy. The preliminary qrels snapshot
+and metrics do not include these updates and have been superseded by the
 results below.
 
 ## Results with current assessments
@@ -160,17 +165,17 @@ topic; the last row is the mean over the five topics.
 
 | Need | P@10 original | P@10 description | nDCG@10 original | nDCG@10 description | AP original | AP description |
 |---|---:|---:|---:|---:|---:|---:|
-| 0001 | 1.0000 | 0.0000 | 1.0000 | 0.0000 | 0.3817 | 0.0000 |
-| 0002 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 0.1689 | 0.1422 |
-| 0003 | 1.0000 | 0.0000 | 1.0000 | 0.0000 | 0.4464 | 0.0000 |
-| 0004 | 1.0000 | 0.9000 | 1.0000 | 0.9266 | 0.2538 | 0.1575 |
-| 0005 | 0.5000 | 0.0000 | 0.4584 | 0.0000 | 0.0469 | 0.0000 |
-| Mean | 0.9000 | 0.3800 | 0.8917 | 0.3853 | 0.2596 | 0.0599 |
+| 0001 | 1.0000 | 0.0000 | 1.0000 | 0.0000 | 0.2703 | 0.0000 |
+| 0002 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 0.1263 | 0.1088 |
+| 0003 | 1.0000 | 0.0000 | 1.0000 | 0.0000 | 0.2146 | 0.0000 |
+| 0004 | 1.0000 | 0.9000 | 1.0000 | 0.9266 | 0.1515 | 0.0940 |
+| 0005 | 0.5000 | 0.0000 | 0.4584 | 0.0000 | 0.0368 | 0.0000 |
+| Mean | 0.9000 | 0.3800 | 0.8917 | 0.3853 | 0.1599 | 0.0406 |
 
 - **IN1:** The original returns 50 relevant cards; the full-description query
   returns none.
 - **IN2:** Both top tens are relevant. In the top 50 the original has 50
-  relevant cards and the full description has 44, yielding lower AP.
+  relevant cards and the full description has 45, yielding lower AP.
 - **IN3:** The full description returns one card, Rare Candy (EX Sandstorm
   88), a Trainer card rather than a card depicting a sea-dwelling Pokémon.
 - **IN4:** The full description ranks Delcatty ex (EX Crystal Guardians 91)
