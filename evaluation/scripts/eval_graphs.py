@@ -106,6 +106,21 @@ SYSTEMS: list[System] = [
         {"SYSTEM": "hybrid", "MODEL": "minilm", "HYBRID_FUSION": "combmnz"},
         PROJECT_ROOT / "evaluation/output/hybrid_minilm_combmnz",
     ),
+    System(
+        "hyde_minilm_single",
+        {"SYSTEM": "hyde", "MODEL": "minilm", "HYDE_MODE": "single"},
+        PROJECT_ROOT / "evaluation/output/hyde_minilm_single",
+    ),
+    System(
+        "hyde_minilm_mean",
+        {"SYSTEM": "hyde", "MODEL": "minilm", "HYDE_MODE": "mean"},
+        PROJECT_ROOT / "evaluation/output/hyde_minilm_mean",
+    ),
+    System(
+        "hyde_minilm_mean_q",
+        {"SYSTEM": "hyde", "MODEL": "minilm", "HYDE_MODE": "mean_q"},
+        PROJECT_ROOT / "evaluation/output/hyde_minilm_mean_q",
+    ),
 ]
 
 # name -> (description, function)
