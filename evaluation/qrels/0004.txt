@@ -534,3 +534,13 @@ card:sidney-fusion-strike-241 0
 card:misty-s-favor-unified-minds-202 1
 card:decidueye-ex-obsidian-flames-15 0
 card:hole-digging-shovel-perfect-order-74 0
+card:shiftry-flashfire-7 1
+card:lumineon-v-brilliant-stars-40 1
+card:pincurchin-crown-zenith-56 1
+card:manaphy-unleashed-3 1
+card:litwick-steam-siege-48 0
+card:nidoran-female-ex-firered-leafgreen-70 1
+card:master-ball-gym-challenge-116 1
+card:chatot-majestic-dawn-55 1
+card:pidgeot-ex-firered-leafgreen-10 1
+card:luxray-crown-zenith-44 1
