@@ -23,8 +23,15 @@ case "${SYSTEM}" in
         OUTPUT_DIR="${EVALUATION_DIR}/output/semantic_${MODEL}"
         SYSTEM_CONFIG=""
         ;;
+    hybrid)
+        # BM25 branch uses the advanced system on the base core; the dense
+        # branch reads the model's vector core.
+        SOLR_CORE="${SOLR_CORE:-cards}"
+        OUTPUT_DIR="${EVALUATION_DIR}/output/hybrid_${MODEL}_${HYBRID_FUSION:-rrf}"
+        SYSTEM_CONFIG="${PROJECT_ROOT}/solr/conf/advanced-system.json"
+        ;;
     *)
-        printf 'Set SYSTEM to default, advanced or semantic.\n' >&2
+        printf 'Set SYSTEM to default, advanced, semantic or hybrid.\n' >&2
         exit 1
         ;;
 esac
@@ -32,6 +39,33 @@ esac
 if [[ ! -x "${TREC_EVAL_BIN}" ]]; then
     printf 'trec_eval was not found at %s. Clone and build it as described in evaluation/README.md.\n' \
         "${TREC_EVAL_BIN}" >&2
+    exit 1
+fi
+
+if ! curl --silent --show-error --output /dev/null \
+    "${SOLR_URI%/}/admin/info/system?wt=json" 2>/dev/null; then
+    printf 'Solr is not reachable at %s.\n' "${SOLR_URI%/}" >&2
+    if [[ "${SYSTEM}" == "semantic" ]]; then
+        printf 'Start it and index the model with: make semantic-start MODEL=%s\n' "${MODEL}" >&2
+    else
+        printf 'Start it with: ./solr/conf/solrStart.sh\n' >&2
+    fi
+    exit 1
+fi
+
+core_status="$(
+    curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+        "${SOLR_URI%/}/admin/cores?action=STATUS&core=${SOLR_CORE}&wt=json" 2>/dev/null
+)" || core_status="000"
+
+if [[ "${core_status}" != "200" ]]; then
+    printf 'Solr core "%s" does not exist on %s.\n' "${SOLR_CORE}" "${SOLR_URI%/}" >&2
+    if [[ "${SYSTEM}" == "semantic" ]]; then
+        printf 'Build and index it with: make embed MODEL=%s && make semantic-start MODEL=%s\n' \
+            "${MODEL}" "${MODEL}" >&2
+    else
+        printf 'Create and index it with: ./solr/conf/solrStart.sh\n' >&2
+    fi
     exit 1
 fi
 
@@ -71,6 +105,22 @@ if [[ "${SYSTEM}" == "semantic" ]]; then
         --uri "${SOLR_URI}" \
         --core "${SOLR_CORE}" \
         --model "${MODEL}" \
+        --strategy "${STRATEGY:-fused}" \
+        --query-field "${QUERY_FIELD:-query}" \
+        > "${OUTPUT_DIR}/results.trec"
+elif [[ "${SYSTEM}" == "hybrid" ]]; then
+    uv run python "${EVALUATION_DIR}/scripts/query_hybrid.py" \
+        --queries "${QUERIES_DIR}" \
+        --uri "${SOLR_URI}" \
+        --core "cards_${MODEL}" \
+        --bm25-core "${SOLR_CORE}" \
+        --model "${MODEL}" \
+        --query-field "${QUERY_FIELD:-query}" \
+        --fusion "${HYBRID_FUSION:-rrf}" \
+        --alpha "${HYBRID_ALPHA:-0.5}" \
+        --rrf-k "${HYBRID_RRF_K:-60}" \
+        --candidates "${HYBRID_CANDIDATES:-100}" \
+        --facet-fusion "${FACET_FUSION:-max}" \
         > "${OUTPUT_DIR}/results.trec"
 else
     uv run python "${EVALUATION_DIR}/scripts/query_solr.py" \

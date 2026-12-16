@@ -1,0 +1,7 @@
+{
+  "query": "search deck basic bench",
+  "information_need": "Attacks or Abilities that search your deck for a Basic Pokémon (or Pokémon with 90 HP or less) and put it directly onto your Bench.",
+  "fields": "id,score",
+  "limit": 50,
+  "sort": "score desc,id asc"
+}

@@ -1,5 +1,6 @@
 {
   "query": "ocean OR sea OR marine OR aquatic",
+  "information_need": "A collector wants to find cards that live in the sea or the ocean or an aquatic environment",
   "fields": "id,score",
   "limit": 50,
   "sort": "score desc,id asc"

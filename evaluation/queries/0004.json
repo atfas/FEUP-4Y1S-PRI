@@ -1,5 +1,6 @@
 {
   "query": "ability draw cards search deck",
+  "information_need": "A player wants to find Pokémon cards whose abilities or attacks allow them to draw cards or search their deck for cards",
   "fields": "id,score",
   "limit": 50,
   "sort": "score desc,id asc"

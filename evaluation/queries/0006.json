@@ -1,0 +1,7 @@
+{
+  "query": "discard pile \"Pokémon\" AND (\"Bench\" OR \"hand\" OR deck)",
+  "information_need": "Cards that bring back Pokémon from the discard pile (either directly onto the Bench or back into your hand/deck).",
+  "fields": "id,score",
+  "limit": 50,
+  "sort": "score desc,id asc"
+}

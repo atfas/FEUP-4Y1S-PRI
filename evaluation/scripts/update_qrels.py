@@ -8,14 +8,25 @@ DEFAULT_QRELS_DIR = PROJECT_ROOT / "evaluation" / "qrels"  # adjust to wherever 
 
 
 def query_id_arg(value: str) -> int:
-    """Accept 1, 0001, etc. and return an int between 1 and 5."""
+    """Accept 1, 0001, etc. and return a positive int."""
     try:
         number = int(value)
     except ValueError:
         raise argparse.ArgumentTypeError(f"invalid query {value!r}")
-    if not 1 <= number <= 5:
-        raise argparse.ArgumentTypeError("query must be between 0001 and 0005")
+    if number < 1:
+        raise argparse.ArgumentTypeError("query must be a positive number, e.g. 0001")
     return number
+
+
+def expand_queries(values: list[str]) -> list[int]:
+    """Accept ``0006 0007`` or ``0006,0007`` and return unique ids in order."""
+    return list(
+        dict.fromkeys(
+            query_id_arg(part)
+            for value in values
+            for part in value.replace(",", " ").split()
+        )
+    )
 
 
 def load_results(results_file: Path, query_number: int) -> list[str]:
@@ -53,29 +64,38 @@ def existing_ids(qrels_file: Path) -> set[str]:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Add any retrieved docs missing from a query's qrels file, as unjudged.")
     parser.add_argument("--results", type=Path, required=True, help="TREC-format run file with the search results")
-    parser.add_argument("--query", "-q", type=query_id_arg, required=True, help="query to sync: 0001 to 0005 (1 to 5 also works)")
+    parser.add_argument(
+        "--query",
+        "-q",
+        nargs="+",
+        required=True,
+        help="queries to sync: 0001, '0001 0002' or 0001,0002",
+    )
     parser.add_argument("--qrels-dir", type=Path, default=DEFAULT_QRELS_DIR)
     args = parser.parse_args()
 
-    results = load_results(args.results, args.query)
-    if not results:
-        raise SystemExit(f"No results found for query {args.query} in {args.results}")
-
+    queries = expand_queries(args.query)
     args.qrels_dir.mkdir(parents=True, exist_ok=True)
-    qrels_file = args.qrels_dir / f"{args.query:04d}.txt"
 
-    present = existing_ids(qrels_file)
-    missing = [doc_id for doc_id in results if doc_id not in present]
+    for query in queries:
+        results = load_results(args.results, query)
+        if not results:
+            print(f"Query {query:04d}: no results in {args.results}, skipped")
+            continue
 
-    if missing:
-        text = qrels_file.read_text(encoding="utf-8") if qrels_file.exists() else ""
-        prefix = "" if not text or text.endswith("\n") else "\n"
-        with qrels_file.open("a", encoding="utf-8") as f:
-            f.write(prefix + "".join(f"{doc_id}\n" for doc_id in missing))
+        qrels_file = args.qrels_dir / f"{query:04d}.txt"
+        present = existing_ids(qrels_file)
+        missing = [doc_id for doc_id in results if doc_id not in present]
 
-    print(f"Query {args.query:04d}: {len(results)} results, {len(results) - len(missing)} already in qrels, {len(missing)} added as unjudged -> {qrels_file}")
-    for doc_id in missing:
-        print(f"  + {doc_id}")
+        if missing:
+            text = qrels_file.read_text(encoding="utf-8") if qrels_file.exists() else ""
+            prefix = "" if not text or text.endswith("\n") else "\n"
+            with qrels_file.open("a", encoding="utf-8") as f:
+                f.write(prefix + "".join(f"{doc_id}\n" for doc_id in missing))
+
+        print(f"Query {query:04d}: {len(results)} results, {len(results) - len(missing)} already in qrels, {len(missing)} added as unjudged -> {qrels_file}")
+        for doc_id in missing:
+            print(f"  + {doc_id}")
 
 
 if __name__ == "__main__":
