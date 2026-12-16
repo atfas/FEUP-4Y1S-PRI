@@ -1,4 +1,4 @@
-.PHONY: all pipeline eda exploratory flatten evaluate post-eval report clean embed start semantic-start semantic-query graphs
+.PHONY: all pipeline eda exploratory flatten evaluate post-eval report clean embed start semantic-start semantic-query graphs hyde-generate
 
 # Semantic search model (see semantic/models.py): minilm | gemma1 | gemma2
 MODEL ?= minilm
@@ -16,6 +16,8 @@ HYBRID_ALPHA ?= 0.5
 HYBRID_RRF_K ?= 60
 HYBRID_CANDIDATES ?= 100
 FACET_FUSION ?= max
+# HyDE query vector: single | mean | mean_q (see evaluation/scripts/query_hyde.py)
+HYDE_MODE ?= mean_q
 
 export SYSTEM
 export MODEL
@@ -26,6 +28,7 @@ export HYBRID_ALPHA
 export HYBRID_RRF_K
 export HYBRID_CANDIDATES
 export FACET_FUSION
+export HYDE_MODE
 
 SEMANTIC_DATA = data/_solr/databank_semantic_$(MODEL).json
 SEMANTIC_SCHEMA = data/_solr/semantic_schema_$(MODEL).json
@@ -66,6 +69,8 @@ ifeq ($(SYSTEM),semantic)
 EVAL_OUTPUT = evaluation/output/semantic_$(MODEL)
 else ifeq ($(SYSTEM),hybrid)
 EVAL_OUTPUT = evaluation/output/hybrid_$(MODEL)_$(HYBRID_FUSION)
+else ifeq ($(SYSTEM),hyde)
+EVAL_OUTPUT = evaluation/output/hyde_$(MODEL)_$(HYDE_MODE)
 else
 EVAL_OUTPUT = evaluation/output/$(SYSTEM)
 endif
@@ -148,3 +153,10 @@ report:
 
 clean:
 	cd report && latexmk -C main.tex
+
+# Regenerate the HyDE hypothetical cards -> hyde/generated/<id>.json (committed).
+# Usage: make hyde-generate PROVIDER=ollama LLM=llama3.1 [OVERWRITE=1]
+hyde-generate:
+	@test -n "$(PROVIDER)" -a -n "$(LLM)" || (echo 'Usage: make hyde-generate PROVIDER=anthropic|ollama LLM=<model> [OVERWRITE=1]' >&2; exit 1)
+	uv run python -m hyde.generate --provider $(PROVIDER) --model $(LLM) \
+		$(if $(filter 1,$(OVERWRITE)),--overwrite,)
