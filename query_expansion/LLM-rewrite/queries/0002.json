@@ -1,0 +1,6 @@
+{
+  "query": "energy attach move transfer discard recover ability attack",
+  "fields": "id,score",
+  "limit": 50,
+  "sort": "score desc,id asc"
+}

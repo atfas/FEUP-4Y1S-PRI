@@ -1,0 +1,6 @@
+{
+  "query": "move discard energy A player wants cards whose abilities or attacks attach, move, discard, or recover Energy. Cards whose effect is merely conditioned on attached Energy \\(“\\+10 damage per Energy attached”\\) are not relevant.",
+  "fields": "id,score",
+  "limit": 50,
+  "sort": "score desc,id asc"
+}

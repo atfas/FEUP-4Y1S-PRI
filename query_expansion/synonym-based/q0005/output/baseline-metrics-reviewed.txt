@@ -1,0 +1,6 @@
+map                   	5	0.0469
+P_10                  	5	0.5000
+ndcg_cut_10           	5	0.4584
+map                   	all	0.0469
+P_10                  	all	0.5000
+ndcg_cut_10           	all	0.4584

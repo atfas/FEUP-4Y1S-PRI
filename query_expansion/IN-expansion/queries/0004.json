@@ -1,0 +1,6 @@
+{
+  "query": "ability draw cards search deck A player wants cards whose abilities or attacks draw cards or search the deck. Effects that only put cards from the discard pile into the hand are not relevant.",
+  "fields": "id,score",
+  "limit": 50,
+  "sort": "score desc,id asc"
+}

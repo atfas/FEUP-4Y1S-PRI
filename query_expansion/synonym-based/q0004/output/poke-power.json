@@ -1,0 +1,216 @@
+{
+  "4": {
+    "responseHeader": {
+      "status": 0,
+      "QTime": 151
+    },
+    "response": {
+      "numFound": 5570,
+      "start": 0,
+      "maxScore": 17.076418,
+      "numFoundExact": true,
+      "docs": [
+        {
+          "id": "card:castform-ex-delta-species-34",
+          "score": 17.076418
+        },
+        {
+          "id": "card:rain-castform-ex-hidden-legends-23",
+          "score": 14.516335
+        },
+        {
+          "id": "card:unown-ex-unseen-forces-s",
+          "score": 14.286128
+        },
+        {
+          "id": "card:unown-ex-unseen-forces-2",
+          "score": 13.6109495
+        },
+        {
+          "id": "card:ditto-ex-delta-species-39",
+          "score": 13.607054
+        },
+        {
+          "id": "card:unown-ex-unseen-forces-a",
+          "score": 13.5464325
+        },
+        {
+          "id": "card:ditto-ex-delta-species-35",
+          "score": 13.531086
+        },
+        {
+          "id": "card:sunny-castform-ex-delta-species-31",
+          "score": 13.424473
+        },
+        {
+          "id": "card:cleffa-unbroken-bonds-131",
+          "score": 13.213735
+        },
+        {
+          "id": "card:aipom-ex-unseen-forces-34",
+          "score": 13.126499
+        },
+        {
+          "id": "card:unown-ex-unseen-forces-q",
+          "score": 13.077353
+        },
+        {
+          "id": "card:unown-ex-unseen-forces-h",
+          "score": 13.057621
+        },
+        {
+          "id": "card:ditto-pop-series-3-12",
+          "score": 13.03255
+        },
+        {
+          "id": "card:unown-ex-unseen-forces-y",
+          "score": 12.9519
+        },
+        {
+          "id": "card:unown-ex-unseen-forces-b",
+          "score": 12.932258
+        },
+        {
+          "id": "card:unown-ex-unseen-forces-o",
+          "score": 12.932258
+        },
+        {
+          "id": "card:unown-ex-unseen-forces-w",
+          "score": 12.825266
+        },
+        {
+          "id": "card:kadabra-skyridge-69",
+          "score": 12.766753
+        },
+        {
+          "id": "card:quaquaval-surging-sparks-52",
+          "score": 12.740577
+        },
+        {
+          "id": "card:ditto-ex-delta-species-37",
+          "score": 12.727812
+        },
+        {
+          "id": "card:ditto-ex-delta-species-61",
+          "score": 12.718944
+        },
+        {
+          "id": "card:ditto-ex-delta-species-63",
+          "score": 12.718944
+        },
+        {
+          "id": "card:ditto-ex-delta-species-64",
+          "score": 12.718944
+        },
+        {
+          "id": "card:ditto-ex-delta-species-40",
+          "score": 12.71784
+        },
+        {
+          "id": "card:castform-ex-hidden-legends-30",
+          "score": 12.716772
+        },
+        {
+          "id": "card:castform-legends-awakened-49",
+          "score": 12.715651
+        },
+        {
+          "id": "card:castform-legends-awakened-51",
+          "score": 12.707174
+        },
+        {
+          "id": "card:unown-ex-unseen-forces-k",
+          "score": 12.641061
+        },
+        {
+          "id": "card:deoxys-ex-holon-phantoms-6",
+          "score": 12.602321
+        },
+        {
+          "id": "card:rain-castform-ex-delta-species-26",
+          "score": 12.347427
+        },
+        {
+          "id": "card:unown-ex-unseen-forces-x",
+          "score": 12.347216
+        },
+        {
+          "id": "card:unown-ex-unseen-forces-n",
+          "score": 12.3462715
+        },
+        {
+          "id": "card:unown-ex-unseen-forces-p",
+          "score": 12.3462715
+        },
+        {
+          "id": "card:unown-ex-unseen-forces-u",
+          "score": 12.3462715
+        },
+        {
+          "id": "card:deoxys-ex-holon-phantoms-3",
+          "score": 12.306505
+        },
+        {
+          "id": "card:ditto-ex-delta-species-36",
+          "score": 12.171804
+        },
+        {
+          "id": "card:ditto-ex-delta-species-62",
+          "score": 12.171804
+        },
+        {
+          "id": "card:sunny-castform-ex-hidden-legends-26",
+          "score": 12.103648
+        },
+        {
+          "id": "card:unown-ex-unseen-forces-c",
+          "score": 12.081621
+        },
+        {
+          "id": "card:unown-ex-unseen-forces-m",
+          "score": 12.049257
+        },
+        {
+          "id": "card:liepard-brilliant-stars-91",
+          "score": 11.96475
+        },
+        {
+          "id": "card:vivillon-perfect-order-9",
+          "score": 11.952368
+        },
+        {
+          "id": "card:kirlia-silver-tempest-68",
+          "score": 11.952307
+        },
+        {
+          "id": "card:iono-s-kilowattrel-journey-together-55",
+          "score": 11.926086
+        },
+        {
+          "id": "card:aromatisse-perfect-order-36",
+          "score": 11.900293
+        },
+        {
+          "id": "card:galarian-meowth-rebel-clash-126",
+          "score": 11.875416
+        },
+        {
+          "id": "card:kadabra-mega-evolution-55",
+          "score": 11.813282
+        },
+        {
+          "id": "card:unown-ex-unseen-forces-t",
+          "score": 11.800949
+        },
+        {
+          "id": "card:unown-ex-unseen-forces",
+          "score": 11.800006
+        },
+        {
+          "id": "card:unown-ex-unseen-forces-g",
+          "score": 11.800006
+        }
+      ]
+    }
+  }
+}

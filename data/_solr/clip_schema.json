@@ -1,0 +1,1 @@
+{"add-field-type":[{"name":"cardVector512Cosine","class":"solr.DenseVectorField","vectorDimension":512,"similarityFunction":"cosine","knnAlgorithm":"hnsw"}],"add-field":[{"name":"vec_image","type":"cardVector512Cosine","indexed":true,"stored":true,"multiValued":false}]}
