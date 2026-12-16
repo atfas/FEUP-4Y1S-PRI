@@ -1,0 +1,6 @@
+{
+  "query": "discard pile A player exploring discard\\-based strategies wants cards whose effects use or recover cards from the discard pile. Relevant cards attach, retrieve or shuffle back cards from the discard pile \\(e.g. Magneton, Surging Sparks 59, or Rescue Stretcher, Guardians Rising 130\\). Cards that mention the pile only incidentally, such as Silent Lab \\(Primal Clash 140\\), whose Pokémon “in the discard pile have no Abilities”, are not relevant.",
+  "fields": "id,score",
+  "limit": 50,
+  "sort": "score desc,id asc"
+}

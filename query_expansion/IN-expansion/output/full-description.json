@@ -1,0 +1,479 @@
+{
+  "1": {
+    "responseHeader": {
+      "status": 0,
+      "QTime": 67
+    },
+    "response": {
+      "numFound": 0,
+      "start": 0,
+      "maxScore": 0.0,
+      "numFoundExact": true,
+      "docs": []
+    }
+  },
+  "2": {
+    "responseHeader": {
+      "status": 0,
+      "QTime": 42
+    },
+    "response": {
+      "numFound": 157,
+      "start": 0,
+      "maxScore": 38.023056,
+      "numFoundExact": true,
+      "docs": [
+        {
+          "id": "card:electrode-skyridge-36",
+          "score": 38.023056
+        },
+        {
+          "id": "card:jellicent-phantom-forces-21",
+          "score": 36.995777
+        },
+        {
+          "id": "card:raichu-undaunted-83",
+          "score": 35.9451
+        },
+        {
+          "id": "card:delcatty-ex-ruby-sapphire-5",
+          "score": 35.01199
+        },
+        {
+          "id": "card:delcatty-ex-ruby-sapphire-29",
+          "score": 34.64904
+        },
+        {
+          "id": "card:alakazam-skyridge-h1",
+          "score": 34.492615
+        },
+        {
+          "id": "card:charizard-base-set-4",
+          "score": 34.168205
+        },
+        {
+          "id": "card:blissey-mysterious-treasures-5",
+          "score": 33.984695
+        },
+        {
+          "id": "card:gardevoir-platinum-8",
+          "score": 33.73727
+        },
+        {
+          "id": "card:electivire-diamond-pearl-3",
+          "score": 33.433895
+        },
+        {
+          "id": "card:mewtwo-crown-zenith-59",
+          "score": 33.2828
+        },
+        {
+          "id": "card:mewtwo-ex-ex-ruby-sapphire-101",
+          "score": 32.63871
+        },
+        {
+          "id": "card:energy-switch-aquapolis-120",
+          "score": 32.52422
+        },
+        {
+          "id": "card:rayquaza-legends-awakened-14",
+          "score": 32.464523
+        },
+        {
+          "id": "card:night-pokemon-center-diamond-pearl-108",
+          "score": 32.17548
+        },
+        {
+          "id": "card:exp-all-neo-destiny-93",
+          "score": 31.989595
+        },
+        {
+          "id": "card:giratina-vstar-lost-origin-131",
+          "score": 31.949656
+        },
+        {
+          "id": "card:meowstic-flashfire-43",
+          "score": 31.835697
+        },
+        {
+          "id": "card:duosion-black-white-56",
+          "score": 31.441414
+        },
+        {
+          "id": "card:serperior-black-white-6",
+          "score": 31.307596
+        },
+        {
+          "id": "card:camerupt-ex-ruby-sapphire-4",
+          "score": 31.28866
+        },
+        {
+          "id": "card:reshiram-black-white-26",
+          "score": 31.095972
+        },
+        {
+          "id": "card:gardevoir-ex-delta-species-6",
+          "score": 30.99756
+        },
+        {
+          "id": "card:blaziken-ex-ruby-sapphire-3",
+          "score": 30.93682
+        },
+        {
+          "id": "card:arcanine-rising-rivals-1",
+          "score": 30.839542
+        },
+        {
+          "id": "card:rocket-s-mewtwo-ex-ex-team-rocket-returns-99",
+          "score": 30.762167
+        },
+        {
+          "id": "card:pikachu-skyridge-84",
+          "score": 30.71899
+        },
+        {
+          "id": "card:starmie-xy-34",
+          "score": 30.69134
+        },
+        {
+          "id": "card:revavroom-ex-shrouded-fable-15",
+          "score": 30.618042
+        },
+        {
+          "id": "card:blaine-s-arcanine-gym-challenge-1",
+          "score": 30.59984
+        },
+        {
+          "id": "card:skarmory-fb-supreme-victors-83",
+          "score": 30.580326
+        },
+        {
+          "id": "card:palkia-g-lv-x-platinum-125",
+          "score": 30.468998
+        },
+        {
+          "id": "card:reuniclus-black-white-57",
+          "score": 30.273136
+        },
+        {
+          "id": "card:electrode-gx-celestial-storm-48",
+          "score": 30.14004
+        },
+        {
+          "id": "card:ultra-necrozma-gx-forbidden-light-95",
+          "score": 30.036535
+        },
+        {
+          "id": "card:ninetales-ex-generations-13",
+          "score": 29.704344
+        },
+        {
+          "id": "card:raikou-ex-dark-explorers-38",
+          "score": 29.590118
+        },
+        {
+          "id": "card:gardevoir-ex-scarlet-violet-86",
+          "score": 29.569231
+        },
+        {
+          "id": "card:gardevoir-ex-ruby-sapphire-7",
+          "score": 29.55595
+        },
+        {
+          "id": "card:magcargo-skyridge-h16",
+          "score": 29.495846
+        },
+        {
+          "id": "card:dusknoir-diamond-pearl-2",
+          "score": 29.371906
+        },
+        {
+          "id": "card:garchomp-dragons-exalted-90",
+          "score": 29.281954
+        },
+        {
+          "id": "card:dark-charizard-team-rocket-4",
+          "score": 29.168928
+        },
+        {
+          "id": "card:mewtwo-ex-paradox-rift-58",
+          "score": 29.115084
+        },
+        {
+          "id": "card:rainbow-energy-team-rocket-17",
+          "score": 29.08089
+        },
+        {
+          "id": "card:floatzel-diamond-pearl-26",
+          "score": 28.940779
+        },
+        {
+          "id": "card:meowstic-breakpoint-59",
+          "score": 28.450481
+        },
+        {
+          "id": "card:klinklang-black-white-76",
+          "score": 28.433968
+        },
+        {
+          "id": "card:mewtwo-mew-gx-unified-minds-71",
+          "score": 28.389736
+        },
+        {
+          "id": "card:mewtwo-ex-holon-phantoms-103",
+          "score": 28.324783
+        }
+      ]
+    }
+  },
+  "3": {
+    "responseHeader": {
+      "status": 0,
+      "QTime": 66
+    },
+    "response": {
+      "numFound": 1,
+      "start": 0,
+      "maxScore": 44.31037,
+      "numFoundExact": true,
+      "docs": [
+        {
+          "id": "card:rare-candy-ex-sandstorm-88",
+          "score": 44.31037
+        }
+      ]
+    }
+  },
+  "4": {
+    "responseHeader": {
+      "status": 0,
+      "QTime": 44
+    },
+    "response": {
+      "numFound": 721,
+      "start": 0,
+      "maxScore": 47.927486,
+      "numFoundExact": true,
+      "docs": [
+        {
+          "id": "card:exeggutor-legends-awakened-54",
+          "score": 47.927486
+        },
+        {
+          "id": "card:judge-unleashed-78",
+          "score": 47.052162
+        },
+        {
+          "id": "card:kingdra-lost-origin-37",
+          "score": 43.855427
+        },
+        {
+          "id": "card:n-noble-victories-92",
+          "score": 43.699917
+        },
+        {
+          "id": "card:unown-ex-unseen-forces-2",
+          "score": 43.45013
+        },
+        {
+          "id": "card:castform-ex-delta-species-34",
+          "score": 43.119633
+        },
+        {
+          "id": "card:delcatty-ex-ex-crystal-guardians-91",
+          "score": 43.074703
+        },
+        {
+          "id": "card:wurmple-ex-ruby-sapphire-78",
+          "score": 42.62477
+        },
+        {
+          "id": "card:quick-ball-mysterious-treasures-114",
+          "score": 42.46456
+        },
+        {
+          "id": "card:single-strike-style-mustard-battle-styles-134",
+          "score": 42.043922
+        },
+        {
+          "id": "card:computer-search-base-set-71",
+          "score": 42.034336
+        },
+        {
+          "id": "card:roark-paradox-rift-173",
+          "score": 41.363384
+        },
+        {
+          "id": "card:copycat-expedition-138",
+          "score": 40.791847
+        },
+        {
+          "id": "card:ultra-ball-dark-explorers-102",
+          "score": 40.766144
+        },
+        {
+          "id": "card:manaphy-primal-clash-56",
+          "score": 40.70678
+        },
+        {
+          "id": "card:rocket-s-wobbuffet-ex-team-rocket-returns-47",
+          "score": 40.680992
+        },
+        {
+          "id": "card:toedscruel-paradox-rift-17",
+          "score": 40.603985
+        },
+        {
+          "id": "card:conductive-quarry-stormfront-82",
+          "score": 40.525677
+        },
+        {
+          "id": "card:giratina-platinum-9",
+          "score": 39.980316
+        },
+        {
+          "id": "card:maintenance-base-set-83",
+          "score": 39.878468
+        },
+        {
+          "id": "card:mr-stone-s-project-ex-emerald-79",
+          "score": 39.74174
+        },
+        {
+          "id": "card:energy-retrieval-base-set-81",
+          "score": 39.563545
+        },
+        {
+          "id": "card:nosepass-ex-ruby-sapphire-18",
+          "score": 39.33726
+        },
+        {
+          "id": "card:kabu-darkness-ablaze-163",
+          "score": 39.271103
+        },
+        {
+          "id": "card:pokenav-ex-ruby-sapphire-88",
+          "score": 39.248856
+        },
+        {
+          "id": "card:rapid-strike-style-mustard-battle-styles-132",
+          "score": 38.989223
+        },
+        {
+          "id": "card:energy-charge-neo-genesis-85",
+          "score": 38.84022
+        },
+        {
+          "id": "card:earthen-vessel-paradox-rift-163",
+          "score": 38.488583
+        },
+        {
+          "id": "card:fisherman-skyridge-125",
+          "score": 38.382557
+        },
+        {
+          "id": "card:fossil-excavator-mysterious-treasures-111",
+          "score": 38.329254
+        },
+        {
+          "id": "card:unown-ex-unseen-forces-d",
+          "score": 38.119347
+        },
+        {
+          "id": "card:rain-castform-ex-hidden-legends-23",
+          "score": 38.06834
+        },
+        {
+          "id": "card:light-slowbro-neo-destiny-51",
+          "score": 38.011024
+        },
+        {
+          "id": "card:tyranitar-mysterious-treasures-17",
+          "score": 37.841015
+        },
+        {
+          "id": "card:sunny-castform-ex-hidden-legends-26",
+          "score": 37.779488
+        },
+        {
+          "id": "card:opal-vivid-voltage-158",
+          "score": 37.728798
+        },
+        {
+          "id": "card:poke-drawer-stormfront-89",
+          "score": 37.710747
+        },
+        {
+          "id": "card:polteageist-darkness-ablaze-83",
+          "score": 37.2448
+        },
+        {
+          "id": "card:infernape-lv-x-diamond-pearl-121",
+          "score": 37.183437
+        },
+        {
+          "id": "card:dialga-diamond-pearl-1",
+          "score": 36.97018
+        },
+        {
+          "id": "card:tyranitar-aquapolis-h28",
+          "score": 36.939808
+        },
+        {
+          "id": "card:sinistcha-pitch-black-6",
+          "score": 36.897095
+        },
+        {
+          "id": "card:yanma-ex-team-rocket-returns-28",
+          "score": 36.882565
+        },
+        {
+          "id": "card:talonflame-xy-28",
+          "score": 36.827606
+        },
+        {
+          "id": "card:unown-ex-unseen-forces-c",
+          "score": 36.719666
+        },
+        {
+          "id": "card:sordward-shielbert-battle-styles-135",
+          "score": 36.687107
+        },
+        {
+          "id": "card:old-rod-neo-revelation-64",
+          "score": 36.63475
+        },
+        {
+          "id": "card:great-ball-ex-firered-leafgreen-92",
+          "score": 36.55724
+        },
+        {
+          "id": "card:drampa-v-brilliant-stars-128",
+          "score": 36.441826
+        },
+        {
+          "id": "card:haunter-stormfront-40",
+          "score": 36.28471
+        }
+      ]
+    }
+  },
+  "5": {
+    "responseHeader": {
+      "status": 0,
+      "QTime": 18
+    },
+    "response": {
+      "numFound": 1,
+      "start": 0,
+      "maxScore": 23.34834,
+      "numFoundExact": true,
+      "docs": [
+        {
+          "id": "card:sandile-dark-explorers-64",
+          "score": 23.34834
+        }
+      ]
+    }
+  }
+}
