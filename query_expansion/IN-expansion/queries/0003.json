@@ -1,0 +1,6 @@
+{
+  "query": "(ocean OR sea OR marine OR aquatic) A collector building a themed binder wants cards showing Pokémon that live in the sea. Relevant cards depict a species whose biology or Pokédex entries describe it as living in or around the sea; a species that only crosses the sea while migrating is not relevant. Relevance comes mainly from the linked species text, which tests the value of entity linking.",
+  "fields": "id,score",
+  "limit": 50,
+  "sort": "score desc,id asc"
+}

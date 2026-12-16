@@ -1,0 +1,6 @@
+{
+  "query": "realistic style A collector wants cards whose artwork has a realistic illustration style. A card is judged relevant by inspecting its image\\: realistic rendering of the Pokémon and of a natural setting, as opposed to flat, cartoon or abstract backgrounds.",
+  "fields": "id,score",
+  "limit": 50,
+  "sort": "score desc,id asc"
+}
