@@ -84,8 +84,3 @@ the generator, the prompt version and the date.
   embeddings of card text are not expected to help this need.
 - **Cost.** In a live system HyDE adds one language-model call per query; here it is paid once,
   offline, for the 8 evaluation queries.
-
-## Reference
-
-L. Gao, X. Ma, J. Lin, J. Callan. *Precise Zero-Shot Dense Retrieval without Relevance Labels.*
-ACL 2023.
