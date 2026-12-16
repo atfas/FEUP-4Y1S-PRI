@@ -10,6 +10,11 @@ STRATEGY ?= fused
 QUERY_FIELD ?= query
 # Pool retrieved-but-unjudged docs into the qrels of the query being tested.
 SYNC_QRELS ?= 1
+# Addon applied on top of advanced/hybrid: none | info_need | qe_in | qe_syn | qe_llm | hyde
+ADDON ?= none
+ADDON_SUFFIX = $(if $(filter-out none,$(ADDON)),_$(ADDON),)
+# Optional BM25 minimum-should-match override, e.g. MM=2 or MM='2<50%'
+MM ?=
 # Hybrid (BM25 + dense) fusion: rrf | weighted | combmnz
 HYBRID_FUSION ?= rrf
 HYBRID_ALPHA ?= 0.5
@@ -23,6 +28,8 @@ export SYSTEM
 export MODEL
 export STRATEGY
 export QUERY_FIELD
+export ADDON
+export MM
 export HYBRID_FUSION
 export HYBRID_ALPHA
 export HYBRID_RRF_K
@@ -67,13 +74,11 @@ evaluate:
 
 # Where evaluate.sh writes results for the selected system.
 ifeq ($(SYSTEM),semantic)
-EVAL_OUTPUT = evaluation/output/semantic_$(MODEL)
+EVAL_OUTPUT = evaluation/output/semantic_$(MODEL)$(ADDON_SUFFIX)
 else ifeq ($(SYSTEM),hybrid)
-EVAL_OUTPUT = evaluation/output/hybrid_$(MODEL)_$(HYBRID_FUSION)
-else ifeq ($(SYSTEM),hyde)
-EVAL_OUTPUT = evaluation/output/hyde_$(MODEL)_$(HYDE_MODE)
+EVAL_OUTPUT = evaluation/output/hybrid_$(MODEL)_$(HYBRID_FUSION)$(ADDON_SUFFIX)
 else
-EVAL_OUTPUT = evaluation/output/$(SYSTEM)
+EVAL_OUTPUT = evaluation/output/$(SYSTEM)$(ADDON_SUFFIX)
 endif
 
 post-eval:
