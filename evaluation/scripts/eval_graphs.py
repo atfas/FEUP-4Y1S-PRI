@@ -76,6 +76,36 @@ SYSTEMS: list[System] = [
         {"SYSTEM": "semantic", "MODEL": "minilm", "STRATEGY": "solr"},
         PROJECT_ROOT / "evaluation/output/semantic_minilm",
     ),
+    System(
+        "semantic_gemma2_fused",
+        {"SYSTEM": "semantic", "MODEL": "gemma2", "STRATEGY": "fused"},
+        PROJECT_ROOT / "evaluation/output/semantic_gemma2",
+    ),
+    System(
+        "semantic_gemma2_mean",
+        {"SYSTEM": "semantic", "MODEL": "gemma2", "STRATEGY": "mean"},
+        PROJECT_ROOT / "evaluation/output/semantic_gemma2",
+    ),
+    System(
+        "semantic_gemma2_solr",
+        {"SYSTEM": "semantic", "MODEL": "gemma2", "STRATEGY": "solr"},
+        PROJECT_ROOT / "evaluation/output/semantic_gemma2",
+    ),
+    System(
+        "hybrid_minilm_rrf",
+        {"SYSTEM": "hybrid", "MODEL": "minilm", "HYBRID_FUSION": "rrf"},
+        PROJECT_ROOT / "evaluation/output/hybrid_minilm_rrf",
+    ),
+    System(
+        "hybrid_minilm_weighted",
+        {"SYSTEM": "hybrid", "MODEL": "minilm", "HYBRID_FUSION": "weighted", "HYBRID_ALPHA": "0.5"},
+        PROJECT_ROOT / "evaluation/output/hybrid_minilm_weighted",
+    ),
+    System(
+        "hybrid_minilm_combmnz",
+        {"SYSTEM": "hybrid", "MODEL": "minilm", "HYBRID_FUSION": "combmnz"},
+        PROJECT_ROOT / "evaluation/output/hybrid_minilm_combmnz",
+    ),
 ]
 
 # name -> (description, function)
@@ -165,7 +195,11 @@ def collect_metrics(
 
         metrics = load_snapshot(output_dir, system.label)
         if metrics is None:
-            metrics = parse_metrics(system.output / "metrics.txt")
+            metrics_file = system.output / "metrics.txt"
+            if not metrics_file.is_file():
+                print(f"    no metrics for {system.label} ({metrics_file}), skipping", file=sys.stderr)
+                continue
+            metrics = parse_metrics(metrics_file)
             save_snapshot(output_dir, system.label, metrics)
         collected[system.label] = metrics
         print(f"    {system.label}: {len(metrics)} metrics from {system.output / 'metrics.txt'}")

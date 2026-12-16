@@ -61,6 +61,19 @@ make semantic-start MODEL=minilm   # creates/recreates the cards_minilm core and
 make semantic-query MODEL=minilm Q="discard pile"
 ```
 
+`make start` brings up the base Solr core and then runs `semantic-start` for every model in
+`MODELS` (default `minilm gemma1 gemma2`); each model needs its `make embed` output first, and
+models that fail are reported at the end without stopping the others:
+
+```bash
+make start                       # base core + minilm + gemma1 + gemma2
+make start MODELS="minilm gemma2" # only some models
+make semantic-start MODEL=minilm REEMBED=0  # index existing vectors without re-embedding
+```
+
+`semantic-start` (and therefore `make start`) rebuilds the embeddings first by default; pass
+`REEMBED=0` to reuse `databank_semantic_<model>.json` as-is.
+
 `make embed` reads the flattened collection on stdin and writes it back with four new fields per
 document:
 
