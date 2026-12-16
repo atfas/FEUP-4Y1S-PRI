@@ -16,8 +16,13 @@ and ``hybrid``:
 * ``qe_in``     -- the full-description expanded query (query_expansion/IN-expansion);
 * ``qe_syn``    -- the synonym-expanded query (query_expansion/synonym-based);
 * ``qe_llm``    -- the LLM-rewritten query (query_expansion/LLM-rewrite);
-* ``hyde``      -- hypothetical document vectors for the dense side and the
-  generated text appended for the BM25 side (``--hyde-mode``).
+* ``hyde``      -- hypothetical document vectors for the dense side
+  (``--hyde-mode``). ``--hyde-bm25 append`` also appends the generated text
+  to the BM25 query; that is the default on ``advanced`` (no dense side) and
+  off on ``hybrid`` and ``semantic``, where HyDE only replaces the query vector
+  as in the original method.
+
+Addons are allowed on ``advanced`` and ``hybrid``; ``hyde`` also on ``semantic``.
 
 Output is TREC run format, so ``trec_eval`` is unchanged.
 """
@@ -47,6 +52,8 @@ from semantic.query_embedding import (
 SYSTEMS = ("default", "advanced", "semantic", "hybrid")
 ADDONS = ("none", "info_need", "qe_in", "qe_syn", "qe_llm", "hyde")
 ADDONS_ALLOWED = ("advanced", "hybrid")
+# HyDE only changes the query vector, so it also applies to the dense-only system.
+HYDE_ALLOWED = ("semantic", "advanced", "hybrid")
 
 # Best semantic setup so far (MAP/nDCG over the judged topics): MiniLM with
 # per-facet KNN and max fusion. Revisit when new judgments arrive.
@@ -91,6 +98,15 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--rrf-k", type=int, default=60)
     parser.add_argument("--candidates", type=int, default=100)
     parser.add_argument("--hyde-mode", choices=("single", "mean", "mean_q"), default="mean_q")
+    parser.add_argument(
+        "--hyde-bm25",
+        choices=("none", "append"),
+        help=(
+            "HyDE on the BM25 side: none keeps the original query, append adds the "
+            "generated text (default: append on advanced, none otherwise; "
+            "also read from $HYDE_BM25)"
+        ),
+    )
     parser.add_argument(
         "--generated",
         type=Path,
@@ -147,9 +163,10 @@ def dense_list(
 
 def main() -> None:
     args = parse_args()
-    if args.addon != "none" and args.system not in ADDONS_ALLOWED:
+    allowed = HYDE_ALLOWED if args.addon == "hyde" else ADDONS_ALLOWED
+    if args.addon != "none" and args.system not in allowed:
         raise SystemExit(
-            f"Addon {args.addon!r} is only applied to {' or '.join(ADDONS_ALLOWED)}, "
+            f"Addon {args.addon!r} is only applied to {', '.join(allowed)}, "
             f"not {args.system!r}."
         )
 
@@ -162,6 +179,11 @@ def main() -> None:
     weights = parse_weights(args.weights)
     run_id = args.run_id or f"{args.system}_{args.addon}"
     mm = args.mm or os.environ.get("MM") or None
+    hyde_bm25 = args.hyde_bm25 or os.environ.get("HYDE_BM25") or (
+        "append" if args.system == "advanced" else "none"
+    )
+    if hyde_bm25 not in ("none", "append"):
+        raise SystemExit(f"HYDE_BM25 must be none or append, not {hyde_bm25!r}.")
 
     query_files = sorted(args.queries.glob("*.json"))
     if not query_files:
@@ -178,7 +200,8 @@ def main() -> None:
     print(
         f"system {args.system} | addon {args.addon} | model {spec.key} | "
         f"bm25 {args.bm25_core} | dense {dense_core} | strategy {strategy} | "
-        f"facet fusion {fusion} | hybrid fusion {args.hybrid_fusion}",
+        f"facet fusion {fusion} | hybrid fusion {args.hybrid_fusion}"
+        + (f" | hyde bm25 {hyde_bm25}" if args.addon == "hyde" else ""),
         file=sys.stderr,
     )
 
@@ -208,7 +231,7 @@ def main() -> None:
         branches: dict[str, list[tuple[str, float]]] = {}
         if needs_bm25:
             bm25_text = text
-            if args.addon == "hyde" and documents:
+            if args.addon == "hyde" and documents and hyde_bm25 == "append":
                 bm25_text = f"{request.get('query', text)} {' '.join(documents)}"
             bm25_request = dict(request, query=bm25_text)
             if mm:

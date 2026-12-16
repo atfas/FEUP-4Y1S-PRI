@@ -58,7 +58,7 @@ class System:
 
 # Add systems here. One entry per run; the label is also the snapshot name.
 # Systems: default, advanced, semantic-best, hybrid. Addons (info_need, query
-# expansion, HyDE) are only applied to advanced and hybrid.
+# expansion, HyDE) are applied to advanced and hybrid; HyDE also to semantic.
 OUTPUT_ROOT = PROJECT_ROOT / "evaluation/output"
 
 ADDONS = ("info_need", "qe_in", "qe_syn", "qe_llm", "hyde")
@@ -84,8 +84,12 @@ def all_systems() -> list[System]:
         for system in base
         if system.make_args["SYSTEM"] in ("advanced", "hybrid")
     ]
+    semantic = base[2]
     for addon in ADDONS:
-        for label, make_args, output in addon_bases:
+        bases = list(addon_bases)
+        if addon == "hyde":
+            bases.insert(0, (semantic.label, semantic.make_args, semantic.output))
+        for label, make_args, output in bases:
             base.append(
                 System(
                     f"{label}_{addon}",

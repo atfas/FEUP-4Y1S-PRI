@@ -29,6 +29,7 @@ export HYBRID_RRF_K
 export HYBRID_CANDIDATES
 export FACET_FUSION
 export HYDE_MODE
+export HYDE_BM25
 
 SEMANTIC_DATA = data/_solr/databank_semantic_$(MODEL).json
 SEMANTIC_SCHEMA = data/_solr/semantic_schema_$(MODEL).json

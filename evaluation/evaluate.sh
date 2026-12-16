@@ -14,6 +14,10 @@ MODEL="${MODEL:-minilm}"
 ADDON="${ADDON:-none}"
 ADDON_SUFFIX=""
 [[ "${ADDON}" != "none" ]] && ADDON_SUFFIX="_${ADDON}"
+# HYDE_BM25=append on hybrid also sends the generated text to BM25; keep it apart.
+if [[ "${ADDON}" == "hyde" && "${SYSTEM}" == "hybrid" && "${HYDE_BM25:-}" == "append" ]]; then
+    ADDON_SUFFIX="${ADDON_SUFFIX}_append"
+fi
 
 case "${SYSTEM}" in
     default|advanced)
@@ -117,6 +121,7 @@ uv run python "${EVALUATION_DIR}/scripts/query.py" \
     --rrf-k "${HYBRID_RRF_K:-60}" \
     --candidates "${HYBRID_CANDIDATES:-100}" \
     --hyde-mode "${HYDE_MODE:-mean_q}" \
+    ${HYDE_BM25:+--hyde-bm25 "${HYDE_BM25}"} \
     --query-field "${QUERY_FIELD:-query}" \
     > "${OUTPUT_DIR}/results.trec"
 
