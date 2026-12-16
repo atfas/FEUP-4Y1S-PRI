@@ -135,6 +135,62 @@ denominator is the number of known judged relevant cards for that topic.
 The mean AP is MAP. Since each run retrieves at most 50 cards and the full
 relevant population is unknown, these are not corpus-wide recall measurements.
 
+## Precision-recall curves
+
+Generate the precision-recall, overlap and P@10 plots from the common qrels
+and saved top-50 runs:
+
+```bash
+uv run python query_expansion/comparison/plot_precision_recall.py
+```
+
+The script writes each plot for both cohorts: all five needs (Original, LLM
+rewrite and Full description), and IN2, IN4 and IN5 (also including Synonym
+rewrite).
+
+### Macro-averaged precision-recall
+
+![Mean interpolated precision-recall for all five needs](precision-recall-five-topic.png)
+
+![Mean interpolated precision-recall for IN2, IN4 and IN5](precision-recall-synonym-topics.png)
+
+### Per-need precision-recall
+
+These small multiples show how the curves vary by information need rather
+than hiding that variation in the macro-average:
+
+![Per-need precision-recall for all five needs](precision-recall-by-need-five-topic.png)
+
+![Per-need precision-recall for IN2, IN4 and IN5](precision-recall-by-need-synonym-topics.png)
+
+### Relevant-result overlap
+
+Each bar represents the number of relevant topic-card pairs retrieved by
+exactly the method combination shown by the dots below it. A pair is
+topic-specific, so the same card judged relevant for two needs counts twice.
+
+![Relevant-result overlap across the five needs](relevant-overlap-five-topic.png)
+
+![Relevant-result overlap across IN2, IN4 and IN5](relevant-overlap-synonym-topics.png)
+
+### Precision at 10 by need
+
+P@10 uses the same convention as the metric tables: relevant results in the
+first ten divided by ten, including when a run returns fewer than ten cards.
+
+![P@10 by need across the five needs](p10-by-need-five-topic.png)
+
+![P@10 by need across IN2, IN4 and IN5](p10-by-need-synonym-topics.png)
+
+All precision-recall curves sample interpolated precision at 101 evenly
+spaced recall levels from zero to the highest recall reached by any run in
+that cohort. The macro curves average across topics; per-need curves show one
+topic each. Recall is measured against judged-relevant cards in the shared
+qrels, not the complete relevant population. Runs are truncated at rank 50,
+so curves show only the recall reached by those pooled runs and should not be
+interpreted as corpus-wide recall. The overlap plots likewise describe only
+the saved top-50 runs.
+
 ## Five-topic results
 
 These tables compare the three methods available for all five needs using the
