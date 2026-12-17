@@ -50,10 +50,14 @@ from semantic.query_embedding import (
 )
 
 SYSTEMS = ("default", "advanced", "semantic", "hybrid")
-ADDONS = ("none", "info_need", "qe_in", "qe_syn", "qe_llm", "hyde")
+ADDONS = ("none", "info_need", "qe_in", "qe_syn", "qe_llm", "hyde", "image")
 ADDONS_ALLOWED = ("advanced", "hybrid")
 # HyDE only changes the query vector, so it also applies to the dense-only system.
 HYDE_ALLOWED = ("semantic", "advanced", "hybrid")
+# The image vector is a dense facet, so it needs a dense branch.
+IMAGE_ALLOWED = ("semantic", "hybrid")
+IMAGE_FIELD = "vec_image"
+IMAGE_MODEL = "clip-ViT-B-32"
 
 # Best semantic setup so far (MAP/nDCG over the judged topics): MiniLM with
 # per-facet KNN and max fusion. Revisit when new judgments arrive.
@@ -97,6 +101,13 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--rrf-k", type=int, default=60)
     parser.add_argument("--candidates", type=int, default=100)
+    parser.add_argument(
+        "--image-weight",
+        type=float,
+        default=0.2,
+        help="weight of the image facet for --fusion weighted with --addon image (default: 0.2)",
+    )
+    parser.add_argument("--image-model", default=IMAGE_MODEL, help=f"CLIP model (default: {IMAGE_MODEL})")
     parser.add_argument("--hyde-mode", choices=("single", "mean", "mean_q"), default="mean_q")
     parser.add_argument(
         "--hyde-bm25",
@@ -146,9 +157,11 @@ def dense_list(
     fusion: str,
     weights: dict[str, float],
     depth: int,
+    image_vector=None,
+    image_weight: float = 0.2,
 ) -> list[tuple[str, float]]:
     per_facet: dict[str, list[dict]] = {}
-    weights_local = weights
+    weights_local = dict(weights)
     if strategy == "mean":
         from semantic.models import MEAN_FIELD
 
@@ -157,13 +170,21 @@ def dense_list(
     else:
         for facet in FACETS:
             per_facet[facet] = search_facet(session, base, core, SOLR_FIELDS[facet], vector, depth)
+    if image_vector is not None:
+        per_facet["image"] = search_facet(session, base, core, IMAGE_FIELD, image_vector, depth)
+        weights_local.setdefault("image", image_weight)
     hits = fuse(per_facet, fusion, weights_local, depth)
     return [(hit.doc_id, hit.score) for hit in hits]
 
 
 def main() -> None:
     args = parse_args()
-    allowed = HYDE_ALLOWED if args.addon == "hyde" else ADDONS_ALLOWED
+    if args.addon == "hyde":
+        allowed = HYDE_ALLOWED
+    elif args.addon == "image":
+        allowed = IMAGE_ALLOWED
+    else:
+        allowed = ADDONS_ALLOWED
     if args.addon != "none" and args.system not in allowed:
         raise SystemExit(
             f"Addon {args.addon!r} is only applied to {', '.join(allowed)}, "
@@ -195,6 +216,11 @@ def main() -> None:
         check_core(base, dense_core, spec.key)
 
     model = load_model(spec.key, device=args.device) if needs_dense else None
+    clip_model = None
+    if needs_dense and args.addon == "image":
+        from sentence_transformers import SentenceTransformer
+
+        clip_model = SentenceTransformer(args.image_model, device=args.device)
     session = requests.Session()
 
     print(
@@ -228,6 +254,15 @@ def main() -> None:
         elif needs_dense:
             vector = encode(model, spec, [text], kind="query", show_progress_bar=False)[0]
 
+        image_vector = None
+        if clip_model is not None:
+            image_vector = clip_model.encode(
+                [text],
+                normalize_embeddings=True,
+                convert_to_numpy=True,
+                show_progress_bar=False,
+            )[0]
+
         branches: dict[str, list[tuple[str, float]]] = {}
         if needs_bm25:
             bm25_text = text
@@ -250,6 +285,8 @@ def main() -> None:
                 fusion=fusion,
                 weights=weights,
                 depth=depth,
+                image_vector=image_vector,
+                image_weight=args.image_weight,
             )
 
         if args.system == "hybrid":

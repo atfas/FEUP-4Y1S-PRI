@@ -238,3 +238,5 @@ card:typhlosion-heartgold-soulsilver-110 0
 card:chandelure-unified-minds-30 1
 card:chi-yu-ex-paldea-evolved-40 0
 card:centiskorch-sword-shield-39 0
+card:town-volunteers-aquapolis-136 1
+card:dialga-ex-plasma-blast-65 1
