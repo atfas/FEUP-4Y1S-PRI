@@ -19,6 +19,7 @@ PRINTS ?= first
 PRINT_MODE ?= avg
 PRINT_AGG ?= max
 PREPROCESS ?= full
+DELAY ?= 1.0
 
 all: pipeline eda
 
@@ -112,6 +113,7 @@ clip-download:
 	@test -f data/_solr/databank.json || (echo 'Run "make flatten" first.' >&2; exit 1)
 	uv run python -m image_retrieval.download_images \
 		--prints $(PRINTS) \
+		--delay $(DELAY) \
 		$(if $(QRELS_ONLY),--qrels-only,) \
 		$(if $(LIMIT),--limit $(LIMIT),)
 

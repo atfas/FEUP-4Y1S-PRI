@@ -123,13 +123,16 @@ def parse_args() -> argparse.Namespace:
 
 # Visual thresholds inside the inner lower text area (x: 18%-82%, y: 58%-80%),
 # safely inside even thick e-Card yellow borders.
-# - Standard cards (including monochrome XY/e-Card gradients & textures) have a
-#   single-hue background, so chrominance IQR (R-G, G-B, R-B) stays low (< 26)
-#   and luminance IQR stays moderate (< 58).
-# - Full Art / Illustration Rare cards have multi-colored or high-contrast
-#   painted artwork across the lower half.
-FULL_ART_CHROMA_IQR_THRESHOLD = 26.0
-FULL_ART_LUMA_IQR_THRESHOLD = 58.0
+# A portrait card is classified as Full Art only when BOTH chrominance IQR and
+# luminance IQR are high:
+# - Monochrome gradients / dense black text on light cards have low chroma IQR
+#   (e.g. Delcatty c7/l73, Claydol c29/l40).
+# - Flat-color cards with bright stamps/watermarks have low luma IQR
+#   (e.g. Pikachu 30th c148/l20, Zapdos c69/l25).
+# - Real Full Art / V / Legend cards have high spread in BOTH (e.g. Galarian
+#   Articuno V c93/l67, Darkrai & Cresselia LEGEND c188/l67).
+FULL_ART_CHROMA_IQR_THRESHOLD = 55.0
+FULL_ART_LUMA_IQR_THRESHOLD = 50.0
 
 
 def full_art_metrics(image: Image.Image) -> tuple[float, float]:
@@ -156,7 +159,7 @@ def is_full_art_visual(image: Image.Image) -> tuple[bool, float, float]:
     chroma_iqr, luma_iqr = full_art_metrics(image)
     is_fa = (
         chroma_iqr >= FULL_ART_CHROMA_IQR_THRESHOLD
-        or luma_iqr >= FULL_ART_LUMA_IQR_THRESHOLD
+        and luma_iqr >= FULL_ART_LUMA_IQR_THRESHOLD
     )
     return is_fa, chroma_iqr, luma_iqr
 
