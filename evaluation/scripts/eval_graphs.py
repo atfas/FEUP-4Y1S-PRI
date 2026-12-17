@@ -97,6 +97,19 @@ def all_systems() -> list[System]:
                     output.with_name(f"{output.name}_{addon}"),
                 )
             )
+    # Fusion variants for both models (no addons on top of these).
+    existing = {system.label for system in base}
+    for model in ("minilm", "gemma2"):
+        for fusion in ("rrf", "weighted", "combmnz"):
+            label = f"hybrid_{model}_{fusion}"
+            if label not in existing:
+                base.append(
+                    System(
+                        label,
+                        {"SYSTEM": "hybrid", "MODEL": model, "HYBRID_FUSION": fusion},
+                        OUTPUT_ROOT / f"hybrid_{model}_{fusion}",
+                    )
+                )
     return base
 
 
@@ -383,6 +396,41 @@ def precision_recall(metrics: Metrics, out_dir: Path) -> None:
         writer.writerow(("system", "recall", "precision"))
         writer.writerows(rows)
     print(f"    wrote {csv_path}")
+
+
+@graph("map_hybrid_fusion", "MAP of every hybrid fusion variant per embedding model, plus advanced BM25.")
+def map_hybrid_fusion(metrics: Metrics, out_dir: Path) -> None:
+    import matplotlib.pyplot as plt
+
+    order = ["advanced"] + [
+        f"hybrid_{model}_{fusion}"
+        for model in ("minilm", "gemma2")
+        for fusion in ("rrf", "weighted", "combmnz")
+    ]
+    labels = [label for label in order if label in metrics]
+    if not labels:
+        print("    no hybrid metrics, skipping map_hybrid_fusion")
+        return
+    values = [metrics[label].get("map", {}).get("all", 0.0) for label in labels]
+
+    colours = ["#444444"] + ["#1f77b4"] * 3 + ["#ff7f0e"] * 3
+    figure, axis = plt.subplots(figsize=(7, max(3, len(labels) * 0.5)))
+    positions = list(range(len(labels)))
+    axis.barh(positions, values, color=colours[: len(labels)])
+    axis.set_yticks(positions)
+    axis.set_yticklabels(labels)
+    axis.invert_yaxis()
+    for position, value in zip(positions, values):
+        axis.text(value, position, f" {value:.3f}", va="center", fontsize="small")
+    axis.set_xlabel("MAP (all queries)")
+    axis.set_title("Hybrid fusion variants vs advanced BM25")
+    axis.grid(axis="x", alpha=0.3)
+    path = out_dir / "map_hybrid_fusion.png"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    figure.tight_layout()
+    figure.savefig(path, dpi=150, bbox_inches="tight")
+    plt.close(figure)
+    print(f"    wrote {path}")
 
 
 # --------------------------------------------------------------------------- #

@@ -1,4 +1,4 @@
-.PHONY: all pipeline eda exploratory flatten evaluate post-eval report clean embed start semantic-start semantic-query graphs hyde-generate
+.PHONY: all pipeline eda exploratory flatten evaluate post-eval query report clean embed start semantic-start semantic-query graphs hyde-generate
 
 # Semantic search model (see semantic/models.py): minilm | gemma1 | gemma2
 MODEL ?= minilm
@@ -147,6 +147,31 @@ semantic-query:
 		--query "$(Q)" --top-k $(or $(TOP_K),10) \
 		--strategy $(STRATEGY) \
 		$(if $(FUSION),--fusion $(FUSION),)
+
+# Demo one query and print the top results with image links:
+# make query Q="discard pile" [SYSTEM=advanced MODEL=minilm ADDON=none STRATEGY=fused
+#   FACET_FUSION=max HYBRID_FUSION=rrf HYBRID_ALPHA=0.5 HYBRID_RRF_K=60
+#   HYBRID_CANDIDATES=100 QUERY_FIELD=query HYDE_MODE=mean_q TOP_K=10
+#   INFORMATION_NEED="..." NO_CONFIG=1 DEVICE=cpu]
+query:
+	@test -n "$(Q)" || (echo 'Usage: make query Q="..." [SYSTEM=advanced|semantic|hybrid]' >&2; exit 1)
+	@uv run python evaluation/scripts/demo_query.py \
+		--query "$(Q)" \
+		--system $(or $(SYSTEM),advanced) \
+		--model $(MODEL) \
+		--addon $(ADDON) \
+		--strategy $(STRATEGY) \
+		--fusion $(FACET_FUSION) \
+		--hybrid-fusion $(HYBRID_FUSION) \
+		--alpha $(HYBRID_ALPHA) \
+		--rrf-k $(HYBRID_RRF_K) \
+		--candidates $(HYBRID_CANDIDATES) \
+		--query-field $(QUERY_FIELD) \
+		--hyde-mode $(HYDE_MODE) \
+		--top-k $(or $(TOP_K),10) \
+		$(if $(INFORMATION_NEED),--information-need "$(INFORMATION_NEED)",) \
+		$(if $(DEVICE),--device $(DEVICE),) \
+		$(if $(NO_CONFIG),--no-apply-config,)
 
 # Run every system and render the metric graphs -> evaluation/output/graphs/
 # Optional: ARGS="--no-run" or ARGS="--systems default semantic_minilm_mean"

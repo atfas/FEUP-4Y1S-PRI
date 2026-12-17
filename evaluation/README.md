@@ -175,6 +175,23 @@ make evaluate SYSTEM=semantic MODEL=minilm STRATEGY=mean   # mean vector
 make evaluate SYSTEM=semantic MODEL=minilm STRATEGY=solr   # Solr-side OR
 ```
 
+## Interactive query (`make query`)
+
+Runs one query through any system and prints the top results with the first print image link of
+each card:
+
+```bash
+make query Q="discard pile" SYSTEM=advanced
+make query Q="ocean" SYSTEM=semantic MODEL=minilm
+make query Q="draw cards" SYSTEM=hybrid MODEL=minilm ADDON=hyde
+make query Q="energy" SYSTEM=hybrid HYBRID_FUSION=weighted HYBRID_ALPHA=0.3 TOP_K=20
+```
+
+The options mirror the evaluation: `SYSTEM`, `MODEL`, `ADDON`, `STRATEGY`, `FACET_FUSION`,
+`HYBRID_FUSION`, `HYBRID_ALPHA`, `HYBRID_RRF_K`, `HYBRID_CANDIDATES`, `QUERY_FIELD`,
+`HYDE_MODE`, `TOP_K` and `INFORMATION_NEED`. For `default`, `advanced` and `hybrid` it applies the
+matching `/select` configuration first (as `evaluate.sh` does); `NO_CONFIG=1` skips that.
+
 ## Judging results (`make post-eval`)
 
 `make post-eval` is the interactive loop used to turn retrieved documents into

@@ -121,7 +121,7 @@ def parse_args() -> argparse.Namespace:
 
 def addon_text(args, request: dict, query_file: Path) -> str:
     """Query text after applying the addon (falls back to the original query)."""
-    original = request.get("query", "")
+    original = request.get(args.query_field) or request.get("query", "")
     if args.addon == "info_need":
         return request.get("information_need") or original
     if args.addon in EXPANSION_DIRS:
